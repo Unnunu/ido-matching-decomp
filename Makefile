@@ -7,7 +7,7 @@
 # Configuration
 # ---------------------------------------------------------------------------
 
-# IDO version to build; "both" builds 5.3 and 7.1.
+# IDO version to build (5.3 or 7.1). Use `make both` to build both versions.
 VERSION ?= 7.1
 # Treat host syntax-check warnings as errors.
 WERROR ?= 0
@@ -15,7 +15,7 @@ CC_CHECK_COMP ?= gcc
 
 MIPS_BINUTILS_PREFIX ?= mips-linux-gnu-
 UV ?= uv
-OBJDIFF_CLI ?= objdiff-cli
+OBJDIFF_CLI ?= tools/diff/objdiff-cli
 DIFF_FLAGS ?=
 
 RECOMP_VERSION := v1.2
@@ -155,7 +155,7 @@ DEP_FILES := $(O_FILES:.o=.d)
 PYTHON_PROGRESS := $(PYTHON) tools/progress.py
 OBJDIFF_REPORT := $(OBJDIFF_CLI) report generate -p . -o $(BUILD)/report.json
 
-.PHONY: all build both clean distclean setup uv-sync yacc disasm \
+.PHONY: all build both clean distclean setup yacc disasm \
 	disasm-all objdiff report diff progress
 .DEFAULT_GOAL := all
 
@@ -168,10 +168,7 @@ both:
 	$(MAKE) VERSION=7.1 build
 
 # Tooling setup.
-uv-sync:
-	$(UV) sync
-
-setup: uv-sync $(RECOMP) $(YACC)
+setup: $(RECOMP) $(YACC)
 
 yacc: $(YACC)
 

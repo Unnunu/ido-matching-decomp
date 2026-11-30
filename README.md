@@ -31,20 +31,31 @@ recomp release. Required: `git`, `make`, `gcc`, `curl`, `tar`, `uv` with Python
 `gcc-multilib`, `objdiff-cli` 3.8.3+ and network access.
 
 ```bash
+# System packages and uv
 sudo apt-get update
 sudo apt-get install -y build-essential git curl binutils-mips-linux-gnu gcc-multilib
-curl -LsSf https://astral.sh/uv/install.sh | sh && uv python install 3.13
-mkdir -p "$HOME/.local/bin"
-curl -fsSL https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64 -o "$HOME/.local/bin/objdiff-cli"
-chmod +x "$HOME/.local/bin/objdiff-cli" && export PATH="$HOME/.local/bin:$PATH"
-git clone https://github.com/Unnunu/ido-matching-decomp.git
-cd ido-matching-decomp
-uv sync && make setup && make disasm && make
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# objdiff-cli — installed locally into tools/diff/
+mkdir -p tools/diff
+curl -fsSL https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64 -o tools/diff/objdiff-cli
+chmod +x tools/diff/objdiff-cli
+
+# objdiff-gui — optional, but very handy for IDO decompilation.
+# If not installed, put it locally into tools/diff/ (or wherever you like).
+# curl -fsSL https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-linux-x86_64 -o tools/diff/objdiff
+# chmod +x tools/diff/objdiff
+
+# Build
+uv sync
+make setup
+make disasm
+make
 ```
 
 On other platforms use the objdiff releases page, or pass `OBJDIFF_CLI=/path/to/objdiff-cli`.
 
-`make setup` installs Python packages, downloads IDO recomp into `tools/ido_recomp/` and builds
+`make setup` downloads IDO recomp into `tools/ido_recomp/` and builds
 `tools/yacc/yacc`. `make disasm` is incremental per program via `.disasm` stamps, rerunning when a
 binary, split CSV, address override file or the `Makefile` changes (`make -B disasm` forces it).
 For both: `make disasm-all` then `make both`.
@@ -76,11 +87,19 @@ For raw `objdiff-cli`, build and generate the config first:
 
 ```bash
 make both && make objdiff
-objdiff-cli diff -p . -u 7.1/ugen/build build_tree
+tools/diff/objdiff-cli diff -p . -u 7.1/ugen/build build_tree
 ```
 
-For the GUI, open the repository root and use the **Build** button or the on-save
-watcher; both rebuild through `build_base`/`custom_make` in `objdiff.json`.
+For the GUI, launch it from the repository root (or use the path where you
+installed it):
+
+```bash
+tools/diff/objdiff -p .
+```
+
+The **Build** button and the on-save watcher rebuild the base object of the
+selected unit through `build_base`/`custom_make` in `objdiff.json`. Rerun `make objdiff`
+after adding or removing source files/units.
 
 `objdiff-cli` is required for `make progress`. The GUI is convenient for
 inspecting diffs because it shows the units in a tree, including `.data` and
