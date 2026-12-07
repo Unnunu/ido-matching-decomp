@@ -108,7 +108,7 @@ begin
         if (((arg1 <> -1) and (i >= arg1))) then break;
         var_a3 := abs(arg0^.u.Offset - first_pmt_offset);
 
-        arg0^.u.Offset2 := (i  + 21) * 8;
+        arg0^.u.Offset2 := (i + 21) * 8;
         pars[var_a3 div 4] := arg0^.u.Offset2;
         arg0 := arg0^.next;
     end;

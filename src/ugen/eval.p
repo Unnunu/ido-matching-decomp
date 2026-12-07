@@ -976,8 +976,8 @@ begin
             arg0^.reg := get_free_reg(arg0, temp_usage_count(arg0^.temp_id));
         end;
         Idt, Kdt, Wdt: begin
-            spC0 := 8;
             arg0^.reg := get_free_reg(arg0, temp_usage_count(arg0^.temp_id));
+            spC0 := 8;
         end;
         otherwise
             report_error(Internal, 1345, 'eval.p', 'unknown temporary type');
@@ -1828,15 +1828,22 @@ var
     storeop: asmcodes;
     spFF: registers;
     spFE: registers;
-    spFD: registers;
-    spFC: registers;
-    spFB: registers;
+#ifdef IDO_71
+    spFD, spFC, spFB: registers;
+#else
+    spFC, spFB, spFD: registers;
+#endif
+#ifdef IDO_71
     var_s0: cardinal;
+#endif
     spF0: integer;
     spEF: boolean;
     spEE: boolean;
     spED: boolean;
-    temp_v1: cardinal;
+#ifndef IDO_71
+    var_s0: cardinal;
+#endif
+    spE8: integer;
     var_a3: cardinal;
 begin
     var_s1 := arg0^.u.Length;
@@ -1875,7 +1882,11 @@ begin
 
         spFF := get_free_reg(nil, 1);
         free_reg(spFF);
-#line 2500
+#ifdef IDO_71
+#line 2497
+#else
+#line 2503
+#endif
         case var_s1 of
             1: begin
                 loadop := zlbu;
@@ -1917,7 +1928,11 @@ begin
                 emit_ra(loadop, spFF, sp10C^.u.I1, var_s2, 0);
             end;
             otherwise begin
+#ifdef IDO_71
                 report_error(Internal, 2548, "eval.p", "Unknown memory type in LDA");
+#else
+                report_error(Internal, 2552, "eval.p", "Unknown memory type in LDA");
+#endif
             end;
         end;
         if sp110 = nil then begin
@@ -1942,7 +1957,11 @@ begin
                     emit_ra(storeop, spFF, sp110^.u.I1, var_s3, 0);
                 end;
                 otherwise begin
+#ifdef IDO_71
                     report_error(Internal, 2579, "eval.p", "Unknown memory type in LDA");
+#else
+                    report_error(Internal, 2583, "eval.p", "Unknown memory type in LDA");
+#endif
                 end;
             end;
         end;
@@ -1951,6 +1970,31 @@ begin
             eval(sp110, xnoreg);
         end;
         eval(sp10C, xnoreg);
+#ifndef IDO_71
+        if sp110 = nil then begin
+            spE8 := var_s3 + arg0^.u.Offset;
+        end;
+
+        if (bitand(var_s1, 3) = 0) and (spE8 < 16#8000 - 8) and (var_s2 < 16#8000 - 8) and
+            (sp118 = 4) and (sp114 = 4) and (integer(var_s1) > 32) then begin
+            spEF := true;
+            emit_dir0(iset, 6);
+            spFD :=  get_free_reg(nil, 1);
+            free_reg(spFD);
+        end else if (spE8 + var_s1 > 16#8000 - 8) or (var_s2 + var_s1 > 16#8000 - 8) then begin
+            spEF := true;
+            spFF := get_free_reg(nil, 1);
+            spFE := get_free_reg(nil, 1);
+            free_reg(spFE);
+            free_reg(spFF);
+        end else begin
+            spEF := false;
+            emit_dir0(iset, 6);
+            spFF := gpr_at;
+            spFE := get_free_reg(nil, 1);
+            free_reg(spFE);
+        end;
+#endif
         if sp110 = nil then begin
             spFB := gpr_sp;
             var_s3 := var_s3 + arg0^.u.Offset;
@@ -1958,6 +2002,7 @@ begin
             spFB := reg(sp110);
         end;
         spFC := reg(sp10C);
+#ifdef IDO_71
         spFE := get_free_reg(nil, 1);
         if free_reg_is_available() or (var_s3 >= 16#8000 - 12) or (var_s2 >= 16#8000 - 12) or
             (((var_s3 + var_s1 >= 16#8000) or (var_s2 + var_s1 >= 16#8000)) and (integer(var_s1) <= 32)) then begin
@@ -1968,6 +2013,22 @@ begin
             emit_dir0(iset, 6);
             spFF := xr1;
         end;
+#else
+        if (var_s3 >= 16#8000 - 12) or (var_s2 >= 16#8000 - 12) or
+            (((var_s3 + var_s1 >= 16#8000) or (var_s2 + var_s1 >= 16#8000)) and (integer(var_s1) <= 32)) then begin
+            spEF := true;
+            spFF := get_free_reg(nil, 1);
+            spFE := get_free_reg(nil, 1);
+            free_reg(spFE);
+            free_reg(spFF);
+        end else begin
+            spEF := false;
+            emit_dir0(iset, 6);
+            spFF := gpr_at;
+            spFE := get_free_reg(nil, 1);
+            free_reg(spFE);
+        end;
+#endif
         if sp118 < 4 then begin
             loadop := zulw;
         end else begin
@@ -1990,6 +2051,7 @@ begin
         if var_s1 > var_s0 * 8 then begin
             spFC := copy(spFC);
             spFB := copy(spFB);
+#ifdef IDO_71
             if spEF and not free_reg_is_available() then begin
                 spEF := false;
                 emit_dir0(iset, 6);
@@ -1998,14 +2060,22 @@ begin
                 spFD := get_free_reg(nil, 1);
                 free_reg(spFD);
             end;
+#endif
             free_reg(spFC);
             free_reg(spFB);
 
-            temp_v1 := var_s0 * 3;
-            var_a3 := (var_s1 div temp_v1) * temp_v1;
+            var_a3 := (var_s1 div (var_s0 * 3)) * (var_s0 * 3);
             var_s1 := var_s1 - var_a3;
 
-            emit_rri_(zaddu, spFD, spFC, var_a3, franone);
+#ifdef IDO_71
+#define EVAL_MOV_REG1 spFD
+#define EVAL_MOV_REG2 spFE
+#else
+#define EVAL_MOV_REG1 spFE
+#define EVAL_MOV_REG2 spFF
+#endif
+
+            emit_rri_(zaddu, EVAL_MOV_REG1, spFC, var_a3, franone);
 
             spF0 := gen_label_id();
             define_label(spF0);
@@ -2013,17 +2083,21 @@ begin
             emit_rob(loadop, spFF, var_s2 + var_s0 * 0, spFC, 0);
             emit_rri_(zaddu, spFC, spFC, var_s0 * 3, franone);
             emit_rob(storeop, spFF, var_s3 + var_s0 * 0, spFB, 0);
-            emit_rob(loadop, spFE, var_s2 - var_s0 * 2, spFC, 0);
+
+            emit_rob(loadop, EVAL_MOV_REG2, var_s2 - var_s0 * 2, spFC, 0);
             emit_rri_(zaddu, spFB, spFB, var_s0 * 3, franone);
-            emit_rob(storeop, spFE, var_s3 - var_s0 * 2, spFB, 0);
+            emit_rob(storeop, EVAL_MOV_REG2, var_s3 - var_s0 * 2, spFB, 0);
+
             emit_rob(loadop, spFF, var_s2 - var_s0 * 1, spFC, 0);
             emit_rob(storeop, spFF, var_s3 - var_s0 * 1, spFB, 0);
-            emit_rrll(zbne, spFC, spFD, spF0);
+            emit_rrll(zbne, spFC, EVAL_MOV_REG1, spF0);
 
+#ifdef IDO_71
             if not spEF and (spFD = xr1) then begin
                 spEF := true;
                 emit_dir0(iset, 5);
             end;
+#endif
         end;
         spEE := false;
         if (sp110 <> nil) and (sp110^.u.Opc = Ulda) and (sp10C^.u.Opc = Ulda) and (sp110^.u.I1 <> sp10C^.u.I1) then begin
@@ -2052,7 +2126,11 @@ begin
             var_s3 := var_s3 + 4;
             var_s1 := var_s1 - 4;
         end;
-#line 2709
+#ifdef IDO_71
+#line 2706
+#else
+#line 2737
+#endif
         case var_s1 of
             0: begin end;
             1: begin
@@ -2094,14 +2172,18 @@ begin
                 end;
             end;
         end;
+#ifdef IDO_71
         free_reg(spFE);
+#endif
         if spEE then begin
             emit_alias(ialias, spFC, spFB);
         end;
         if not spEF then begin
             emit_dir0(iset, 5);
+#ifdef IDO_71
         end else begin
             free_reg(spFF);
+#endif
         end;
     end;
 end;
@@ -2155,8 +2237,11 @@ begin
             arg2 := op_tab[arg0^.u.Opc];
             arg3 := 1;
         end;
-
+#ifdef IDO_71
         otherwise report_error(Internal, 2835, 'eval.p', 'illegal indirect opcode');
+#else
+        otherwise report_error(Internal, 2861, 'eval.p', 'illegal indirect opcode');
+#endif
     end;
 end;
 
@@ -2194,7 +2279,11 @@ begin
     emit_rrll(zbne, xr1, sp4E, sp40);
     emit_rrll(zbne, sp4D, sp4B, sp44);
     emit_dir0(iset, 5);
-#line 2881
+#ifdef IDO_71
+#line 2878
+#else
+#line 2906
+#endif
     case arg0^.u.Opc of
         Uiequ: begin
             emit_ri_(zli, sp4B, 1, franone);
@@ -2500,8 +2589,8 @@ end;
 procedure clean_tree(arg0: ^tree);
 begin
     repeat
-        arg0^.temp_id := 0;
         arg0^.reg := xnoreg;
+        arg0^.temp_id := 0;
 
         if (arg0^.op1 <> nil) and not(arg0^.u.Opc in [Uent, Uaent, Ulab, Uclab, Ucg2]) then begin
             clean_tree(arg0^.op1);
@@ -2660,7 +2749,9 @@ var
     sp128: sp1Ctype;
     sp127: Datatype; { return type }
     var_a2_2: integer;
+#ifdef IDO_71
     sp110: binasm;
+#endif
     temp_mtype: Memtype;
     var_s0: Datatype;
     temp_s1: Datatype;
@@ -2704,12 +2795,14 @@ begin
                 sp154 := arg0^.u.Length;
             end else if arg0^.u.I1 = 2 then begin
                 stack_limit_bn := arg0^.u.Length;
+#ifdef IDO_71
             end else if arg0^.u.I1 = 8 then begin
                 sp110.symno := 0;
                 sp110.instr := ioption;
                 sp110.option := o_exception_info;
                 sp110.opt_int_value := arg0^.u.Length;
                 append_i(sp110);
+#endif
             end;
         end;
         Uunal: begin
@@ -3635,8 +3728,8 @@ begin
                 move_cvt_flag := arg0^.op2^.node_id;
             end;
             eval(arg0^.op2, xnoreg);
-            var_s2_2 := arg0^.op1;
             temp_s7 := ((arg0^.u.Lexlev & 1) <> 0);
+            var_s2_2 := arg0^.op1;
             if (var_s2_2^.ref_count = 1) and (pic_level = 0) and (var_s2_2^.u.Opc = Uadd) and (var_s2_2^.op2^.ref_count = 1) and (var_s2_2^.op2^.u.Opc = Ulda) and (var_s2_2^.op2^.u.Mtype in [Mmt, Pmt, Smt]) and (get_sym_kind(var_s2_2^.op2^.u.I1) <> 5) then begin
                 if var_s2_2^.op2^.u.Mtype = Smt then begin
                     eval(var_s2_2^.op1, xnoreg);
@@ -3924,7 +4017,11 @@ begin
                     end;
                     var_s3 := reg(arg0^.op1);
                     arg1 := get_dest(arg0, arg1);
+#ifdef IDO_71
                     if (arg0^.u.Dtype in [Idt, Kdt, Wdt]) and (arg1 = var_s3) and not (arg0^.u.Opc in [Uadd, Usub]) then begin
+#else
+                    if (arg1 = var_s3) and not (arg0^.u.Opc in [Uadd, Usub]) then begin
+#endif
                         temp_s2 := get_free_reg(arg0, 1);
                     end else begin
                         temp_s2 := arg1;

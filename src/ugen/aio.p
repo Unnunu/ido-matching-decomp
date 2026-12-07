@@ -60,10 +60,15 @@ var
         "novolatile",   "transform", "notransform", "reposition",
         "noreposition",
     ];
-
+#ifdef IDO_71
     ioption_type_tab: array [opt_compat_align] of array [1..15] of char := [
         "undefined", "O", "pic", "exception_info"
     ];
+#else
+    ioption_type_tab: array [opt_type] of array [1..10] of char := [
+        "undefined", "O", "pic"
+    ];
+#endif
 
     opcode_tab: array [asmcodes] of array [1..10] of char := [
         "abs",        "add",        "addu",       "and",        "b",          "bc0f",       "bc0t",      "bc1f",
@@ -250,7 +255,11 @@ loop_end:
     end;
 end;
 
-#line 783
+#ifdef IDO_71
+#line 780
+#else
+#line 780
+#endif
 { Prints an instruction. May need to read multiple binasm records from the input file. }
 procedure write_instruction(var f: Text);
 label done;
@@ -465,7 +474,11 @@ begin
 
             forrr:
             begin
+#ifdef IDO_71
                 report_error(Internal, 939, "aio.p", "orrr type instruction");
+#else
+                report_error(Internal, 937, "aio.p", "orrr type instruction");
+#endif
             end;
 
             { Prints an instruction in the format:
@@ -508,7 +521,11 @@ begin
         end;
         ST_STRING_COPY(source_file_name, file_name);
         if (source_file_name[1] = ' ') then begin
+#ifdef IDO_71        
             report_error(Internal, 977, "aio.p", "file name is null");
+#else
+            report_error(Internal, 975, "aio.p", "file name is null");
+#endif
             return;
         end;
 
@@ -556,7 +573,11 @@ begin
     end;
 end;
 
-#line 1022
+#ifdef IDO_71
+#line 1019
+#else
+#line 1019
+#endif
 { Prints an assembler directive with its parameters. Skips `isym`. For `iloc`, also prints corresponding source lines. }
 procedure write_directive(var f: Text);
 var
@@ -730,10 +751,16 @@ begin
                     ioption:
                     begin
                         write(f, ioption_type_tab[option]:0);
+#ifdef IDO_71
                         if option = o_exception_info then begin
                             write(f, ' ');
                         end;
                         write(f, opt_len:1);
+#else
+                        if (option = o_optimize) or (option = o_pic) then begin
+                            write(f, opt_len:1);
+                        end;                        
+#endif
                     end;
 
                     inoalias,

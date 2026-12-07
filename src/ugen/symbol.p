@@ -301,6 +301,7 @@ begin
     var_a1 := sym^.unk20;
     if (u.Offset >= sym^.unk20^.u.Offset2 + sym^.unk20^.u.Length) then begin
         var_v1 := var_a1;
+#ifdef IDO_71
     end else if ((source_language = FORTRAN_SOURCE) and (last_inits_handled <> nil) and
             (last_inits_handled^.next <> nil) and (u.I1 = last_inits_handled_blkno) and
             (u.Offset >= last_inits_handled^.u.Offset2 + last_inits_handled^.u.Length)) then begin
@@ -308,14 +309,17 @@ begin
     end else begin
         last_inits_handled_blkno := 0;
         last_inits_handled := nil;
+#endif
     end;
 
     var_v0 := false;
     while (not var_v0) do begin
         if ((u.Offset >= var_v1^.u.Offset2 + var_v1^.u.Length) or (var_v1^.u.Offset >= u.Offset2 + u.Length)) then begin
+#ifdef IDO_71
             if ((source_language = FORTRAN_SOURCE) and (var_v1^.u.Offset >= u.Offset2 + u.Length)) then begin
                 var_v0 := true;
             end;
+#endif
         end else begin
             return var_v1;
         end;

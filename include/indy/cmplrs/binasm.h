@@ -255,8 +255,10 @@ type
   opt_type = (
 	o_undefined,
 	o_optimize,
-	o_pic,
-	o_exception_info
+	o_pic
+#ifdef IDO_71
+	,o_exception_info
+#endif
 	);
 
   opt_arg_type = (
@@ -271,7 +273,9 @@ type
   reg_compat_align = firstof(registers)..lastof(registers) of integer;
   form_compat_align = firstof(format)..lastof(format) of integer;
   form_extn_compat_align = firstof(format_extn)..lastof(format_extn) of integer;
+#ifdef IDO_71
   opt_compat_align = firstof(opt_type)..lastof(opt_type) of integer;
+#endif
 
   binasm = packed record
     case kind of
@@ -627,11 +631,17 @@ typedef enum {
 typedef enum {
 	o_undefined,
 	o_optimize,
-	o_pic,
-	o_exception_info
+	o_pic
+#ifdef IDO_71
+	,o_exception_info
+#endif
     } opt_type;
 
+#ifdef IDO_71
 #define n_opt_type	 4
+#else
+#define n_opt_type	 3
+#endif
 
 
 typedef enum {

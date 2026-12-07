@@ -86,9 +86,13 @@ end;
 procedure emit_vers();
 begin
     ibuffer^[d_ptr].instr := iverstamp;
+#ifdef IDO_71
     ibuffer^[d_ptr].majornumber := 7;
     ibuffer^[d_ptr].minornumber := 10;
-
+#else
+    ibuffer^[d_ptr].majornumber := 3;
+    ibuffer^[d_ptr].minornumber := 19;
+#endif
     d_ptr := d_ptr - 1;
 end;
 

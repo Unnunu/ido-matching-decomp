@@ -362,36 +362,41 @@ def section_info(path: Path) -> dict[str, tuple[int, bool]]:
 
 def source_aliases(
     target_symbols: list[Symbol], base: Path, source_names: SourceNames
-) -> dict[str, str]:
+) -> dict[str, tuple[str, int]]:
     base_symbols = read_symbols(base)
     base_by_name = {symbol.name: symbol for symbol in base_symbols}
     base_names = symbol_names(base)
     target_names = {symbol.name for symbol in target_symbols}
-    candidates: dict[str, str] = {}
+    base_values = {name: value for value, name in source_names.procs.items()}
+    candidates: dict[str, tuple[str, int]] = {}
     counts: dict[str, int] = defaultdict(int)
+    shift = 0
 
-    for symbol in target_symbols:
+    for symbol in sorted(target_symbols, key=lambda item: (item.section, item.value)):
+        value = symbol.value
+        if symbol.section == ".text":
+            value = base_values.get(symbol.name, value + shift)
+            shift = value - symbol.value
         if symbol.bind != "STB_LOCAL":
             continue
-        source_name = source_names.name_for(symbol.section, symbol.value)
-        if not source_name or source_name == symbol.name or source_name.startswith("$"):
+        source_name = source_names.name_for(symbol.section, value) or symbol.name
+        if source_name == symbol.name and value == symbol.value:
             continue
-        existing = base_by_name.get(source_name)
-        if existing is not None:
-            if existing.section != symbol.section or existing.value != symbol.value:
+        if source_name.startswith("$"):
+            continue
+        if source_name != symbol.name:
+            existing = base_by_name.get(source_name)
+            if existing is not None:
+                if existing.section != symbol.section or existing.value != value:
+                    continue
+            elif source_name in base_names:
                 continue
-        elif source_name in base_names:
-            continue
-        if source_name in target_names and source_name != symbol.name:
-            continue
-        candidates[symbol.name] = source_name
+            if source_name in target_names:
+                continue
+        candidates[symbol.name] = (source_name, value)
         counts[source_name] += 1
 
-    return {
-        target_name: source_name
-        for target_name, source_name in candidates.items()
-        if counts[source_name] == 1
-    }
+    return {name: alias for name, alias in candidates.items() if counts[alias[0]] == 1}
 
 
 def missing_symbols(
@@ -462,28 +467,23 @@ def missing_symbols(
             continue
         if symbol.value > section_size or symbol.size > section_size - symbol.value:
             continue
-        desired_name = aliases.get(symbol.name, symbol.name)
-        if desired_name != symbol.name:
-            existing = base_by_name.get(symbol.name)
+        existing = base_by_name.get(symbol.name)
+        alias = aliases.get(symbol.name)
+        source_name, source_value = alias or (symbol.name, symbol.value)
+        if source_value != symbol.value:
+            source_name = symbol.name
+        if source_name != symbol.name:
             if (
                 existing is not None
                 and existing.bind == "STB_LOCAL"
-                and symbol.name not in aliases.values()
+                and symbol.name not in {name for name, _value in aliases.values()}
             ):
                 stale.add(symbol.name)
-            existing_source = base_by_name.get(desired_name)
-            if existing_source is not None:
-                if (
-                    existing_source.section == symbol.section
-                    and existing_source.value == symbol.value
-                ):
-                    continue
+            if source_name in base_names:
                 continue
-            if desired_name in base_names:
-                continue
-            additions.append(replace(symbol, name=desired_name))
+            additions.append(replace(symbol, name=source_name, value=source_value))
             continue
-        if (symbol.section, symbol.value, symbol.size) in base_keys:
+        if (symbol.section, source_value, symbol.size) in base_keys:
             continue
         if symbol.name in base_names:
             # A forward-declared static function can leave only an undefined
@@ -495,12 +495,12 @@ def missing_symbols(
             if (
                 symbol.bind == "STB_LOCAL"
                 and executable
-                and base_by_name.get(symbol.name) is None
+                and (existing is None or existing.value != source_value)
             ):
                 stale.add(symbol.name)
             else:
                 continue
-        additions.append(symbol)
+        additions.append(replace(symbol, value=source_value))
     return additions, stale
 
 

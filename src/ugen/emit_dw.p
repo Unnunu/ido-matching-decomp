@@ -472,8 +472,10 @@ begin
 end;
 
 procedure dw_emit_rrr(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers; arg4: ^tree);
+#ifdef IDO_71
 var
     sp27: registers;
+#endif
 
     procedure func_0041D1E8(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
     var
@@ -655,16 +657,27 @@ var
         sp30 := gen_label_id();
         if UGEN_LITTLE_ENDIAN then begin
             emit_rrr(zsgtu, arg1, succ(arg2), succ(arg3));
+#ifdef IDO_71
             emit_rrll(zbne, succ(arg2), succ(arg3), sp30);
+#else
+            emit_rll(zbgtz, arg1, sp30);
+            emit_rrll(zbltu, succ(arg2), succ(arg3), sp30);
+#endif            
             emit_rrr(arg0, arg1, arg2, arg3);
         end else begin
             emit_rrr(zsgtu, arg1, arg2, arg3);
+#ifdef IDO_71
             emit_rrll(zbne, arg2, arg3, sp30);
+#else
+            emit_rll(zbgtz, arg1, sp30);
+            emit_rrll(zbltu, arg2, arg3, sp30);
+#endif            
             emit_rrr(arg0, arg1, succ(arg2), succ(arg3));
         end;
         define_label(sp30);
     end;
 
+#ifdef IDO_71
     procedure func_0041E05C(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
     var
         sp38: integer;
@@ -687,6 +700,45 @@ var
         end;
         define_label(sp38);
     end;
+#else
+    procedure func_0041E05C(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
+    var
+        sp38: integer;
+    begin
+        sp38 := gen_label_id();
+        if UGEN_LITTLE_ENDIAN then begin
+            emit_rrr(zsgt, arg1, succ(arg2), succ(arg3));
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zblt, succ(arg2), succ(arg3), sp38);
+            emit_rrr(zsgeu, arg1, arg2, arg3);
+        end else begin
+            emit_rrr(zsgt, arg1, arg2, arg3);
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zblt, arg2, arg3, sp38);
+            emit_rrr(zsgeu, arg1, succ(arg2), succ(arg3));
+        end;
+        define_label(sp38);
+    end;
+
+    procedure func_0041E05Ca(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
+    var
+        sp38: integer;
+    begin
+        sp38 := gen_label_id();
+        if UGEN_LITTLE_ENDIAN then begin
+            emit_rrr(zsgt, arg1, succ(arg2), succ(arg3));
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zblt, succ(arg2), succ(arg3), sp38);
+            emit_rrr(zsgtu, arg1, arg2, arg3);
+        end else begin
+            emit_rrr(zsgt, arg1, arg2, arg3);
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zblt, arg2, arg3, sp38);
+            emit_rrr(zsgtu, arg1, succ(arg2), succ(arg3));
+        end;
+        define_label(sp38);
+    end;
+#endif
 
     procedure func_0041E1C0(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
     var
@@ -695,16 +747,27 @@ var
         sp30 := gen_label_id();
         if UGEN_LITTLE_ENDIAN then begin
             emit_rrr(zsltu, arg1, succ(arg2), succ(arg3));
+#ifdef IDO_71
             emit_rrll(zbne, succ(arg2), succ(arg3), sp30);
+#else
+            emit_rll(zbgtz, arg1, sp30);
+            emit_rrll(zbgtu, succ(arg2), succ(arg3), sp30);
+#endif
             emit_rrr(arg0, arg1, arg2, arg3);
         end else begin
             emit_rrr(zsltu, arg1, arg2, arg3);
+#ifdef IDO_71
             emit_rrll(zbne, arg2, arg3, sp30);
+#else
+            emit_rll(zbgtz, arg1, sp30);
+            emit_rrll(zbgtu, arg2, arg3, sp30);
+#endif            
             emit_rrr(arg0, arg1, succ(arg2), succ(arg3));
         end;
         define_label(sp30);
     end;
 
+#ifdef IDO_71
     procedure func_0041E304(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
     var
         sp38: integer;
@@ -727,9 +790,48 @@ var
         end;
         define_label(sp38);
     end;
+#else
+    procedure func_0041E304(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
+    var
+        sp38: integer;
+    begin
+        sp38 := gen_label_id();
+        if UGEN_LITTLE_ENDIAN then begin
+            emit_rrr(zslt, arg1, succ(arg2), succ(arg3));
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zbgt, succ(arg2), succ(arg3), sp38);
+            emit_rrr(zsltu, arg1, arg2, arg3);
+        end else begin
+            emit_rrr(zslt, arg1, arg2, arg3);
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zbgt, arg2, arg3, sp38);
+            emit_rrr(zsltu, arg1, succ(arg2), succ(arg3));
+        end;
+        define_label(sp38);
+    end;
+
+    procedure func_0041E304a(arg0: asmcodes; arg1: registers; arg2: registers; arg3: registers);
+    var
+        sp38: integer;
+    begin
+        sp38 := gen_label_id();
+        if UGEN_LITTLE_ENDIAN then begin
+            emit_rrr(zslt, arg1, succ(arg2), succ(arg3));
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zbgt, succ(arg2), succ(arg3), sp38);
+            emit_rrr(zsleu, arg1, arg2, arg3);
+        end else begin
+            emit_rrr(zslt, arg1, arg2, arg3);
+            emit_rll(zbgtz, arg1, sp38);
+            emit_rrll(zbgt, arg2, arg3, sp38);
+            emit_rrr(zsleu, arg1, succ(arg2), succ(arg3));
+        end;
+        define_label(sp38);
+    end;
+#endif
 
 begin
-#line 883
+#line 882
     if (opcode_arch = ARCH_32) and (arg4^.u.Dtype in [Idt, Kdt, Wdt]) then begin
         case arg0 of
             zand, znor, zor, zxor: begin
@@ -746,6 +848,7 @@ begin
                 func_0041D958(arg0, arg1, arg2, arg3);
             zseq, zsne:
                 func_0041DDE0(arg0, arg1, arg2, arg3);
+#ifdef IDO_71
             zsge, zsgeu, zsgt, zsgtu, zsle, zsleu, zslt, zsltu: begin
                 if (arg1 = arg2) or (arg1 = arg3) then begin
                     sp27 := xr1;
@@ -770,6 +873,22 @@ begin
             end;
             otherwise
                 emit_rrr(arg0, arg1, arg2, arg3);
+#else
+            zsgeu, zsgtu:
+                func_0041DF18(arg0, arg1, arg2, arg3);
+            zsge:
+                func_0041E05C(arg0, arg1, arg2, arg3);
+            zsgt:
+                func_0041E05Ca(arg0, arg1, arg2, arg3);
+            zsleu, zsltu:
+                func_0041E1C0(arg0, arg1, arg2, arg3);
+            zsle:
+                func_0041E304a(arg0, arg1, arg2, arg3);
+            zslt:
+                func_0041E304(arg0, arg1, arg2, arg3);
+            otherwise
+                emit_rrr(arg0, arg1, arg2, arg3);
+#endif
         end;
     end else begin
         emit_rrr(arg0, arg1, arg2, arg3);

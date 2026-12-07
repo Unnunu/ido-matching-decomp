@@ -834,9 +834,9 @@ procedure emit_optimize_level{(arg0: integer)};
 var
     sp20: binasm;
 begin
-    sp20.instr := ioption;
-    sp20.opt_int_value := arg0;
     sp20.symno := 0;
+    sp20.instr := ioption;
     sp20.option := o_optimize;
+    sp20.opt_int_value := arg0;
     append_d(sp20);
 end;

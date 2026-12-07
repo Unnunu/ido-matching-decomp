@@ -1,0 +1,2 @@
+second_dli = 0x10001630 // size:1
+cvt_tab = 0x0042D180 // type:func size:0x1A8

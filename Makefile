@@ -123,6 +123,8 @@ build/src/7.1/libu/%.o: OPTFLAGS := -O2
 build/src/7.1/libp/%.o: OPTFLAGS := -O2
 build/src/5.3/as0/%.o: OPTFLAGS := -O2
 build/src/5.3/as0/%.o: MIPS_VERSION := -mips1
+build/src/5.3/ugen/%.o: OPTFLAGS := -O2 -Olimit 1600
+build/src/5.3/ugen/%.o: MIPS_VERSION := -mips1
 build/src/5.3/libu/%.o: OPTFLAGS := -O2
 build/src/5.3/libp/%.o: OPTFLAGS := -O2
 build/src/5.3/libmld/%.o: OPTFLAGS := -O2
@@ -267,6 +269,7 @@ $(ASM)/$(VERSION)/cc/.disasm: $(IRIX_USR_DIR)/bin/cc $(SYMBOLS)/$(VERSION)/cc.sp
 		$(DISASM_ADDRS) Makefile
 	$(DISASSEMBLER) $(DISASSEMBLER_FLAGS) $(call disasm_addrs,cc) \
 		--file-splits $(SYMBOLS)/$(VERSION)/cc.splits.csv \
+		--split-functions $(ASM)/$(VERSION)/functions/cc \
 		--save-context $(CONTEXT)/$(VERSION)/cc.csv $< $(dir $@)
 	@touch $@
 
@@ -274,6 +277,7 @@ $(ASM)/$(VERSION)/%/.disasm: $(IRIX_USR_DIR)/lib/% $(SYMBOLS)/$(VERSION)/%.split
 		$(DISASM_ADDRS) Makefile
 	$(DISASSEMBLER) $(DISASSEMBLER_FLAGS) $(call disasm_addrs,$*) \
 		--file-splits $(SYMBOLS)/$(VERSION)/$*.splits.csv \
+		--split-functions $(ASM)/$(VERSION)/functions/$* \
 		--save-context $(CONTEXT)/$(VERSION)/$*.csv \
 		$(IRIX_USR_DIR)/lib/$* $(ASM)/$(VERSION)/$*
 	@touch $@
