@@ -87,7 +87,7 @@ var
     first_pmt_offset: integer;
     olevel: u8;
     no_jal_use_jalr_only: boolean;
-    opt_cse: u8;
+    opt_cse: CseLevels;
     max_stack: integer;
 
     { .data }
@@ -3944,7 +3944,7 @@ begin
         end;
         Unot: begin
             var_s5 := uop_to_asm(arg0);
-            if (arg0^.op1^.u.Opc = Uior) and (opt_cse = 2) and (arg0^.op1^.ref_count = 1) then begin
+            if (arg0^.op1^.u.Opc = Uior) and (opt_cse = CSE_LEVEL_2) and (arg0^.op1^.ref_count = 1) then begin
                 nor_flag := true;
                 arg0^.op1^.ref_count := arg0^.ref_count;
                 eval(arg0^.op1, arg1);

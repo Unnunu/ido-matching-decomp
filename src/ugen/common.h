@@ -43,6 +43,12 @@ type
         DEBUG_LEVEL_g3
     );
 
+    CseLevels = (
+	CSE_LEVEL_0,
+	CSE_LEVEL_1,
+	CSE_LEVEL_2
+    );
+
 { global variables }
 
 var

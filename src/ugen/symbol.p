@@ -79,7 +79,11 @@ begin
     end else if (data_area = EXCEPTION_DATA_AREA) then begin
         return Exception;
     end else begin
+#ifdef IDO_71
         report_error(Internal, 136, "symbol.p", "illegal data area specified for symbol");
+#else
+        report_error(Internal, 135, "symbol.p", "illegal data area specified for symbol");
+#endif
         { @bug: missing return }
     end;
 end;
@@ -133,7 +137,11 @@ begin
     new(sym);
 
     if (sym = nil) then begin
+#ifdef IDO_71
         report_error(Internal, 174, "symbol.p", "Insufficiant memory");
+#else
+        report_error(Internal, 173, "symbol.p", "Insufficiant memory");
+#endif
         return sym;
     end;
 
@@ -208,12 +216,21 @@ begin
             end;
             sym := lookup_sym(u^.Length);
             if (sym = nil) then begin
+#ifdef IDO_71
                 report_error(Internal, 257, "symbol.p", "aliased symbol not found");
+#else
+                report_error(Internal, 256, "symbol.p", "aliased symbol not found");
+#endif
+                
                 return;
             end;
             new(temp_v0_6);
             if (temp_v0_6 = nil) then begin
+#ifdef IDO_71
                 report_error(Internal, 262, "symbol.p", "Insufficiant memory");
+#else
+                report_error(Internal, 261, "symbol.p", "Insufficiant memory");
+#endif
                 return;
             end;
 
@@ -261,15 +278,22 @@ begin
         Uhsym: begin
             sym := lookup_sym(u^.I1);
             if (sym = nil) then begin
+#ifdef IDO_71
                 report_error(Internal, 310, "symbol.p", "Exception variable symbol not found");
+#else
+                report_error(Internal, 309, "symbol.p", "Exception variable symbol not found");
+#endif
                 return;
             end;
             if (excpt <> 0) then begin
                 demit_edata(u^.Length, 1, u^.I1);
             end;
         end;
-
+#ifdef IDO_71
         otherwise report_error(Internal, 327, "symbol.p", "illegal symbol type");
+#else
+        otherwise report_error(Internal, 326, "symbol.p", "illegal symbol type");
+#endif
     end
 end;
 
@@ -347,10 +371,12 @@ begin
     if (init = sym^.unk20) then begin
         sym^.unk20 := new_init;
     end;
+#ifdef IDO_71
     if (source_language = FORTRAN_SOURCE) then begin
         last_inits_handled := new_init;
         last_inits_handled_blkno := new_init^.u.I1;
     end;
+#endif
 end;
 
 function integral_type(u: Bcrec): boolean;
@@ -377,7 +403,11 @@ begin;
     sp110 := arg0^.u;
 
     if ((sp130.Length <> sp110.Length) and (sp110.Dtype <> sp130.Dtype)) then begin
+#ifdef IDO_71
         report_error(Internal, 463, "symbol.p", "Illegal complex_init:  illegal overlapping FORTRAN DATA statements?");
+#else
+        report_error(Internal, 443, "symbol.p", "Illegal complex_init:  illegal overlapping FORTRAN DATA statements?");
+#endif
     end;
 
     while (sp130.Offset < sp130.Offset2 + sp130.Length) do begin
@@ -400,7 +430,11 @@ begin;
                 arg0^.u.Offset2 := sp110.Offset + (temp_lo - 1) * sp110.Length;
                 arg0^.next^.u.Offset := sp130.Offset;
                 if (sp130.Offset <> temp_lo * sp110.Length + sp110.Offset) then begin
+#ifdef IDO_71
                     report_error(Warn, 491, "symbol.p", "Initialization of overlapping data. Not handled correctly");
+#else
+                    report_error(Warn, 471, "symbol.p", "Initialization of overlapping data. Not handled correctly");
+#endif
                 end;
             end;
             arg0 := arg0^.next;
@@ -474,7 +508,11 @@ begin;
                 arg0^.next^.u.Offset := sp110.Offset;
                 sp130.Offset := arg0^.u.Offset2 + sp130.Length;
                 if (sp130.Offset <> sp110.Offset) then begin
+#ifdef IDO_71
                     report_error(Warn, 591, "symbol.p", "initialization of overlapping data. Not handled correctly");
+#else
+                    report_error(Warn, 571, "symbol.p", "initialization of overlapping data. Not handled correctly");
+#endif
                 end;
             end;
         end;
@@ -520,6 +558,7 @@ begin
     var_v0^.u := u^;
     var_v0^.next := nil;
 
+#ifdef IDO_71
     if (source_language = FORTRAN_SOURCE) then begin
         temp_t3 := sym^.unk1C;
         if (temp_t3 <> nil) then begin
@@ -533,6 +572,7 @@ begin
 
     last_inits_handled := var_v0;
     last_inits_handled_blkno := var_v0^.u.I1;
+#endif
 
     temp_t3 := sym^.unk1C;
     if (temp_t3 = nil) then begin
@@ -555,10 +595,13 @@ begin
         sym^.unk1C := var_v0;
         return;
     end;
-
+#ifdef IDO_71
     if (source_language <> FORTRAN_SOURCE) then begin
         var_s0 := temp_t3;
     end;
+#else
+    var_s0 := temp_t3;
+#endif
 
     if (temp_a1 <> var_s0^.u.Offset) then begin
         while (var_s0 <> temp_t1) do begin
@@ -594,8 +637,11 @@ begin
     append_init(lookup_sym(u^.I1), u);
 end;
 
-{ TODO: fake u16? might be fixed if data_area is an enum }
-#line 725
+#ifdef IDO_71
+#line 722
+#else
+#line 686
+#endif
 procedure choose_area(data_area: DataArea; size: cardinal);
 var
     area: DataArea;
@@ -650,9 +696,17 @@ begin
         if (var_a2 <> 0) then begin
             if (var_a2 < 0) then begin
                 if (source_language = FORTRAN_SOURCE) then begin
+#ifdef IDO_71
                     report_error(Warn, 805, "symbol.p", "Fortran error - Duplicate initialization (ovelapping DATA statements)");
+#else
+                    report_error(Warn, 767, "symbol.p", "Fortran error - Duplicate initialization (ovelapping DATA statements)");
+#endif
                 end else begin
+#ifdef IDO_71
                     report_error(Internal, 810, "symbol.p", "illegal value in .space - illegal initialization bounds");
+#else
+                    report_error(Internal, 772, "symbol.p", "illegal value in .space - illegal initialization bounds");
+#endif
                 end;
                 var_a2 := 0;
             end;
@@ -664,7 +718,11 @@ begin
                 if (temp_s6 = 2) then begin
                     demit_dir1(ishift_addr, 0, var_s3^.u.Lexlev);
                 end else begin
+#ifdef IDO_71
                     report_error(Warn, 825, "symbol.p", "Illegal shift in INIT. Shift ignored");
+#else
+                    report_error(Warn, 787, "symbol.p", "Illegal shift in INIT. Shift ignored");
+#endif
                 end;
             end;
             emit_label_val(0, var_s3^.u.Initval.Ival, var_s3^.u.aryoff, temp_s6);
@@ -691,9 +749,17 @@ begin
     if (var_a2 <> 0) then begin
         if (var_a2 < 0) then begin
             if (source_language = FORTRAN_SOURCE) then begin
+#ifdef IDO_71
                 report_error(Warn, 868, "symbol.p", "Fortran error - Duplicate initialization -- illegal DATA statements");
+#else
+                report_error(Warn, 830, "symbol.p", "Fortran error - Duplicate initialization -- illegal DATA statements");
+#endif
             end else begin
+#ifdef IDO_71
                 report_error(Warn, 873, "symbol.p", "illegal value in .space - illegal initialization bounds");
+#else
+                report_error(Warn, 835, "symbol.p", "illegal value in .space - illegal initialization bounds");
+#endif
             end;
             var_a2 := 0;
         end;
@@ -763,8 +829,11 @@ begin
         end;
 
         3, 5, 6, 9: ;
-
+#ifdef IDO_71
         otherwise: report_error(Internal, 956, "symbol.p", "illegal symbol type");
+#else
+        otherwise: report_error(Internal, 918, "symbol.p", "illegal symbol type");
+#endif
     end;
 end;
 
@@ -803,7 +872,11 @@ var
 begin
     sym := lookup_sym(arg0);
     if (sym = nil) then begin
+#ifdef IDO_71
         report_error(Internal, 999, "symbol.p", "symbol not found");
+#else
+        report_error(Internal, 961, "symbol.p", "symbol not found");
+#endif
         return;
     end;
 
@@ -825,7 +898,11 @@ var
 begin
     sym := lookup_sym(arg0);
     if (sym = nil) then begin
+#ifdef IDO_71
         report_error(Internal, 1018, "symbol.p", "label not found in symbol table");
+#else
+        report_error(Internal, 980, "symbol.p", "label not found in symbol table");
+#endif
         return;
     end;
     sym^.unk4 := -arg1;

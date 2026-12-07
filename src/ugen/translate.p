@@ -58,7 +58,7 @@ var
     load_count: 0..10;
     loads: array [1..10] of ^tree;
     current_line: cardinal;
-    opt_cse: u8;
+    opt_cse: CseLevels;
     bb_size: integer;
     olevel: 0..255;
     leaf: boolean;
@@ -347,8 +347,8 @@ begin
     free_tree(arg0^.op1);
     free_tree(arg0^.op2);
 
-    arg0^.op1 := var_s4;
     arg0^.u.Dtype := Ldt;
+    arg0^.op1 := var_s4;
     arg0^.op2 := ivalue(Ldt, 0, 0);
 
     return arg0;
@@ -667,7 +667,7 @@ restart:
         Uloc:
         begin
             current_line := a^.u.I1;
-            if opt_cse = 1 then begin
+            if opt_cse = CSE_LEVEL_1 then begin
                 expr_count := 0;
                 load_count := 0;
                 bb_size := 0;
@@ -1209,8 +1209,8 @@ restart:
 
         Uadj:
         begin
-            s1 := a;
             Assert(a^.u.Length <= 32);
+            s1 := a;
             a := set_rewrite(a^.op1, -a^.u.Offset, a^.u.Length * 8);
             free_tree_and_cse(s1);
             goto restart;
@@ -1357,13 +1357,17 @@ restart:
             Assert(a^.u.Length <= 4);
             if lsb_first then begin
                 a^.u.Opc := Ushl;
+#ifdef IDO_71 
+{ FAKE }
                 s1 := a^.op1;
                 a^.op2 := s1;
+#else
+                a^.op2 := a^.op1;
+#endif
                 a^.op1 := build_2op(Ules, dup_tree(a^.op1), ivalue(Ldt, 0, a^.u.Length * 32));
                 a^.op1^.u.Dtype := Ldt;
             end else begin
                 a^.u.Opc := Ushr;
-                {s1 := a^.op1;}
                 a^.op2 := a^.op1;
                 a^.op1 := ivalue(Ldt, 0, 16#80000000);
             end;
@@ -1573,7 +1577,17 @@ restart:
             if a^.u.Opc = Uisst then begin
                 add_store(a);
             end else begin
+#ifdef IDO_71
                 load_count := 0;
+#else
+                if ignore_vreg and (a^.op1^.u.Mtype in [Pmt, Mmt]) then begin
+                    if (a^.op1^.u.Opc in [Uilda, Uisld, Uisst, Ulda, Ulod, Umpmv, Upar, Updef, Upmov, Urlod, Urpar, Urstr, Ustr]) and not(check_vreg(a^.op1, true)) then begin
+                        load_count := 0;
+                    end;
+                end else begin
+                    load_count := 0;
+                end;
+#endif
                 expr_count := 1;
                 exprs[1] := a;
                 bb_size := 0;
@@ -1815,7 +1829,11 @@ begin
 
         otherwise:
             begin
+#ifdef IDO_71
                 report_error(Internal, 2114, "translate.p", "illegal u-code");
+#else
+                report_error(Internal, 2108, "translate.p", "illegal u-code");
+#endif
                 return false;
             end;
     end;
@@ -1937,11 +1955,19 @@ begin
 
         if ((temp_s1 <> nil) and (arg0^.u.I1 = temp_s1^.u.I1) and (overlap(arg0, temp_s1))) then begin
             if ((arg0^.u.mtype <> temp_s1^.u.mtype)) then begin
+#ifdef IDO_71
                 report_error(Internal, 2256, "translate.p", "attempt to access undefined memory location");
+#else
+                report_error(Internal, 2250, "translate.p", "attempt to access undefined memory location");
+#endif
             end;
 
             if ((arg0^.u.Offset <> temp_s1^.u.Offset) or (arg0^.u.Length <> temp_s1^.u.Length)) then begin
+#ifdef IDO_71
                 report_error(Internal, 2261, "translate.p", "offset/length mismatch between vreg and reference");
+#else
+                report_error(Internal, 2255, "translate.p", "offset/length mismatch between vreg and reference");
+#endif
             end;
 
             if not (arg1) then begin
@@ -1973,11 +1999,19 @@ begin
 
         if ((temp_s1 <> nil) and (arg0^.u.I1 = temp_s1^.u.I1) and (overlap(arg0, temp_s1))) then begin
             if ((arg0^.u.mtype <> temp_s1^.u.mtype)) then begin
+#ifdef IDO_71
                 report_error(Internal, 2292, "translate.p", "attempt to access undefined memory location");
+#else
+                report_error(Internal, 2286, "translate.p", "attempt to access undefined memory location");
+#endif
             end;
 
             if ((arg0^.u.Offset <> temp_s1^.u.Offset) or (arg0^.u.Length <> temp_s1^.u.Length)) then begin
+#ifdef IDO_71
                 report_error(Internal, 2297, "translate.p", "offset/length mismatch between vreg and reference");
+#else
+                report_error(Internal, 2291, "translate.p", "offset/length mismatch between vreg and reference");
+#endif
             end;
             arg0^.u.Offset2 := temp_s1^.u.aryoff;
             return;
@@ -2033,8 +2067,8 @@ begin
                 temp_v1 := fp_vreg_offset;
             end else begin
                 Assert(arg0^.u.Offset2 = -1);
-                arg0^.u.Offset2 := fp_vreg_offset;
                 temp_v1 := fp_vreg_offset;
+                arg0^.u.Offset2 := fp_vreg_offset;
             end;
             fp_vreg_offset := temp_v1 + 8;
         end;
@@ -2066,8 +2100,8 @@ begin
                 end;
             end else begin
                 Assert(arg0^.u.Offset2 = -1);
-                arg0^.u.Offset2 := vreg_offset;
                 temp_v1 := vreg_offset;
+                arg0^.u.Offset2 := vreg_offset;
             end;
 
             vreg_offset := temp_v1 + 4;
@@ -2078,7 +2112,11 @@ begin
         end;
     end;
     Xdt:
+#ifdef IDO_71
         report_error(Internal, 2387, "translate.p", "extended float not yet supported");
+#else
+        report_error(Internal, 2381, "translate.p", "extended float not yet supported");
+#endif
     Idt,
     Kdt,
     Wdt:
@@ -2101,18 +2139,19 @@ begin
                     end;
                 end else begin
                     Assert(arg0^.u.Offset2 = -1);
+                    temp_v1 := vreg_offset;
                     arg0^.u.Offset2 := vreg_offset;
-                temp_v1 := vreg_offset;
                 end;
                 vreg_offset := temp_v1 + 8;
                 return;
             end;
         end;
         end;
-    otherwise
-    begin
-        report_error(Internal, 2417, "translate.p", "illegal vreg type");
-    end;
+#ifdef IDO_71
+    otherwise report_error(Internal, 2417, "translate.p", "illegal vreg type");
+#else
+    otherwise report_error(Internal, 2411, "translate.p", "illegal vreg type");
+#endif
     end;
 end;
 
@@ -2277,7 +2316,11 @@ begin
         end;
         otherwise:
         begin
+#ifdef IDO_71
             report_error(Internal, 2550, "translate.p", "illegal u-code");
+#else
+            report_error(Internal, 2544, "translate.p", "illegal u-code");
+#endif
         end;
     end;
 end;

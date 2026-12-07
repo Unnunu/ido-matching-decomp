@@ -27,3 +27,7 @@ begin
         return offset + frame_size;
     end;
 end;
+
+procedure st_feinit();
+begin
+end;

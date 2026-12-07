@@ -6,7 +6,7 @@ var
 	glevel: u8;
 	ignore_vreg: u8;
 	olevel: u8;
-	opt_cse: u8;
+	opt_cse: CseLevels;
 	opt_labels: boolean;
 	opt_parms: u8;
 	tail_call_opt: u8;

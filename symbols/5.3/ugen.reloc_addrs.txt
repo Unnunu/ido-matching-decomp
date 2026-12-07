@@ -1,0 +1,17 @@
+rom:0x71418 reloc:MIPS_NONE symbol:0
+rom:0x722B0 reloc:MIPS_NONE symbol:0
+rom:0x72328 reloc:MIPS_NONE symbol:0
+rom:0x72334 reloc:MIPS_NONE symbol:0
+rom:0x72340 reloc:MIPS_NONE symbol:0
+rom:0x7243C reloc:MIPS_NONE symbol:0
+rom:0x72920 reloc:MIPS_NONE symbol:0
+rom:0x72958 reloc:MIPS_NONE symbol:0
+rom:0x72970 reloc:MIPS_NONE symbol:0
+rom:0x72ABC reloc:MIPS_NONE symbol:0
+rom:0x72AC0 reloc:MIPS_NONE symbol:0
+rom:0x72AE0 reloc:MIPS_NONE symbol:0
+rom:0x72AE4 reloc:MIPS_NONE symbol:0
+rom:0x72FF0 reloc:MIPS_NONE symbol:0
+rom:0x73058 reloc:MIPS_NONE symbol:0
+rom:0x73060 reloc:MIPS_NONE symbol:0
+rom:0x7313C reloc:MIPS_NONE symbol:0

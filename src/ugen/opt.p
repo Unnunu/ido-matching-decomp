@@ -6,7 +6,7 @@ var
     glevel: DebugLevels;
     ignore_vreg: boolean;
     olevel: OptLevels;
-    opt_cse: u8;
+    opt_cse: CseLevels;
     opt_labels: boolean;
     opt_parms: boolean;
     tail_call_opt: boolean;
@@ -33,7 +33,7 @@ begin
     case ord(optLevel) of
         ord(OPT_LEVEL_O0):
         begin
-            opt_cse := 1;
+            opt_cse := CSE_LEVEL_1;
             opt_labels := false;
             opt_parms := true;
             ignore_vreg := false;
@@ -42,9 +42,9 @@ begin
         ord(OPT_LEVEL_O1):
         begin
             if (debugLevel = DEBUG_LEVEL_g0) or (debugLevel = DEBUG_LEVEL_g3) then begin
-                opt_cse := 2;
+                opt_cse := CSE_LEVEL_2;
             end else begin
-                opt_cse := 1;
+                opt_cse := CSE_LEVEL_1;
             end;
 
             { Optimize branches with -g0 or -g3 }
@@ -58,9 +58,9 @@ begin
         ord(OPT_LEVEL_O4):
         begin
             if (debugLevel = DEBUG_LEVEL_g0) or (debugLevel = DEBUG_LEVEL_g3) then begin
-                opt_cse := 2;
+                opt_cse := CSE_LEVEL_2;
             end else begin
-                opt_cse := 1;
+                opt_cse := CSE_LEVEL_1;
             end;
 
             opt_labels := (debugLevel = DEBUG_LEVEL_g0) or (debugLevel = DEBUG_LEVEL_g3);

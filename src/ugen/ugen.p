@@ -108,7 +108,7 @@ var
 var
     ugenTempFileName: Filename;
     ugenTempFileFd: integer;
-    pad1: integer;
+    pTree: ^Tree;
     inputFileName: Filename;
     outputFileName: Filename;
     asmOutputFilePath: Filename;
@@ -120,7 +120,7 @@ var
     asmOutputFile: Text;
     inputFileNameLen: integer;
     i: integer;
-    pad2: cardinal;
+    index: cardinal;
     ugenTempFileNameLen: integer;
     nameLen: integer;
     debugLevel: ugen_debug_levels;
@@ -129,11 +129,13 @@ var
     debugLabelOptPhase: boolean;
     useTempFile: boolean; {sp515}
     warnLevel: cardinal; {sp510}
+#ifdef IDO_71
     useXpgEnv: boolean; {sp50F}
     pad3: integer;
     xpgEnvVar: Filename;
-    index: cardinal;
-    pTree: ^Tree;
+    pad1: integer;
+    pad2: cardinal;
+#endif
 
     { Inner functions.. }
 
@@ -180,7 +182,11 @@ var
             CASE_ARG('g')
             begin
                 if (regs < 4) then begin
+#ifdef IDO_71
                     report_error(Internal, 138, "ugen.p", "insufficient code generator registers");
+#else
+                    report_error(Internal, 136, "ugen.p", "insufficient code generator registers");
+#endif
                     n_cg_regs := 4;
                 end else begin
                     n_cg_regs := regs;
@@ -200,7 +206,11 @@ var
             CASE_ARG(' ')
             otherwise:
             begin
-                report_error(Internal, 16#9A, "ugen.p", "illegal register type");
+#ifdef IDO_71
+                report_error(Internal, 154, "ugen.p", "illegal register type");
+#else
+                report_error(Internal, 152, "ugen.p", "illegal register type");
+#endif
             end;
         end;
     end;
@@ -216,7 +226,11 @@ var
             CASE_ARG('g')
                 begin
                     if (regs < 2) then begin
+#ifdef IDO_71
                         report_error(Internal, 166, "ugen.p", "insufficient code generator fp registers");
+#else
+                        report_error(Internal, 164, "ugen.p", "insufficient code generator fp registers");
+#endif
                         n_fp_cg_regs := 2;
                     return;
                 end;
@@ -237,14 +251,22 @@ var
                     n_saved_fp_regs := 0;
 
                     if (regs < 2) then begin
+#ifdef IDO_71
                         report_error(Internal, 182, "ugen.p", "insufficient code generator fp registers ");
+#else
+                        report_error(Internal, 180, "ugen.p", "insufficient code generator fp registers ");
+#endif
                         n_fp_cg_regs := 2;
                         return;
                     end;
                     n_fp_cg_regs := regs - 1;
                 end;
             otherwise:
+#ifdef IDO_71
                 report_error(Internal, 193, "ugen.p", "illegal register type");
+#else
+                report_error(Internal, 191, "ugen.p", "illegal register type");
+#endif
         end;
     end;
 
@@ -294,7 +316,11 @@ var
         ugenTempFileFd := fd;
 
         if (ugenTempFileFd = 0) then begin
+#ifdef IDO_71
             report_error(Internal, 254, "ugen.p", "No suitable file can be created");
+#else
+            report_error(Internal, 252, "ugen.p", "No suitable file can be created");
+#endif
         end;
     end;
 
@@ -320,6 +346,7 @@ var
     end;
 
 begin
+#ifdef IDO_71
     useXpgEnv := false;
 
     xpgEnvVar := "_XPG";
@@ -328,6 +355,7 @@ begin
     if (getenv(xpgEnvVar) <> 0) then begin
         useXpgEnv := true;
     end;
+#endif
 
     if (argc < 2) then begin
         writeln(err, "Usage is: ugen [-o binfile] [-l listfile] [-e dumpfile] [-t symbolfilename] [-d] [-trapuv] [-G smallsize] [-p] file.F");
@@ -502,7 +530,7 @@ begin
                             if (ARG_OPT(3, ' ')) then begin
                                 writeln(err, "numeric argument required for -g");
                             end else if ((arg[3] >= '0') and (arg[3] < '5')) then begin
-                                debugLevel := DebugLevels(ord(arg[3]) - ord('0');
+                                debugLevel := DebugLevels(ord(arg[3]) - ord('0'));
                             end else goto default;
 
                         CASE_ARG('O')
@@ -541,8 +569,8 @@ begin
 
                         CASE_ARG('f')
                             if (ARG_OPT(3, 'r') and ARG_OPT(4, 'e') and ARG_OPT(5, 'g')) then begin
-                                index := index + 1;
                                 reg := arg[6];
+                                index := index + 1;
                                 argv(index, arg);
                                 process_fp_reg(reg, str_atoi(arg));
                             end else begin
@@ -669,7 +697,7 @@ begin
                                 addr_dtype := Wdt;
                                 unitsperaddr := 8;
                             end else goto default;
-
+#ifdef IDO_71
                         CASE_ARG('-')
                             if ((useXpgEnv = true) and ARG_OPT(3, '-')) then begin
                                 argv(index, xpgEnvVar);
@@ -687,7 +715,7 @@ begin
                                 end;
 
                             end;
-
+#endif
                             otherwise:
                             default:
                                 writeln(err, arg:0, " not understood");
@@ -708,17 +736,29 @@ begin
         end;
 
         if ((n_parm_regs + n_saved_regs + n_unsaved_regs) >= 19) then begin
+#ifdef IDO_71
             report_error(Internal, 779, "ugen.p", "too many registers");
+#else
+            report_error(Internal, 754, "ugen.p", "too many registers");
+#endif
             halt(1);
         end;
 
         if ((n_fp_parm_regs + n_saved_fp_regs + n_unsaved_fp_regs) >= 11) then begin
+#ifdef IDO_71
             report_error(Internal, 784, "ugen.p", "too many fp registers");
+#else
+            report_error(Internal, 759, "ugen.p", "too many fp registers");
+#endif
             halt(1);
         end;
 
         if (fp32regs and ((isa = ISA_MIPS1) or (isa = ISA_MIPS2))) then begin
+#ifdef IDO_71
             report_error(Internal, 789, "ugen.p", "fp32regs is only legal for mips3 and future architectures");
+#else
+            report_error(Internal, 764, "ugen.p", "fp32regs is only legal for mips3 and future architectures");
+#endif
             halt(1);
         end;
 
