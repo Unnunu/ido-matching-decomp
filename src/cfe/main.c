@@ -1,8 +1,12 @@
 #include "common.h"
 
 /* .data      */
+#ifdef IDO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/main.c,v 1.36 1995/12/13 22:32:10 "
               "zaineb Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/main.c,v 1.35 1994/09/08 00:40:52 rdahl Exp $";
+#endif
 static int unused = 0;
 char* outfile = "";
 
@@ -109,7 +113,11 @@ int main(int argc, char** argv) {
             exit_code = lint(argc, argv);
             break;
         default:
-            ((FALSE) ? (void)0 : __assert("FALSE", "main.c", 0x9D));
+#ifdef IDO_71
+            ((FALSE) ? (void)0 : __assert("FALSE", "main.c", 157));
+#else
+            ((FALSE) ? (void)0 : __assert("FALSE", "main.c", 155));
+#endif
             break;
     }
 
@@ -191,16 +199,20 @@ static void parse_cmdline(int argc, char** argv) {
     int u1;
     int has_woff_error = 0;
     int woff_warn_num = 0;
+#ifdef IDO_71
     int sp84;
+#endif
     int invalid_woff = 0;
     int constModeChanged = 0;
     int sp78 = 0;
 
+#ifdef IDO_71
     if (getenv("_XPG") != NULL) {
         xpg_flag = TRUE;
     } else {
         xpg_flag = FALSE;
     }
+#endif
 
     for (i = 1; i < argc; i++) {
         if (*argv[i] == '-') {
@@ -211,12 +223,15 @@ static void parse_cmdline(int argc, char** argv) {
                         i++;
                     }
                     break;
+#ifdef IDO_71
                 case '-':
                     if (argv[i][2] == '-' && xpg_flag) {
                         infile = argv[i] + 2;
                         continue;
                     }
-                    /* fallthrough */
+
+/* fallthrough */
+#endif
                 case 'X':
                     switch (argv[i][2]) {
                         case 'c':

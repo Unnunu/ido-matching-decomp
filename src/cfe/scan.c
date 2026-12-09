@@ -1,8 +1,12 @@
 #include "common.h"
 #include "y.tab.h"
 
+#ifdef IDO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/scan.c,v 1.32 1995/02/27 22:12:08 "
               "rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/scan.c,v 1.28 1994/07/29 18:56:20 rdahl Exp $";
+#endif
 
 #define BUFFER_SIZE 0x8000
 #define input() (isprint(*inbuf_ptr) ? *inbuf_ptr++ : input_any_char())
@@ -633,8 +637,13 @@ out:
 
         if (options[OPTION_LINT_FLAGS] && !(options[OPTION_LINT_FLAGS] & 0x40) && (isHex || isOctal && bitSize != 0) &&
             bitSize < sizeof_type(TREE_CODE(TREE_TYPE(yylval.node)))) {
+#ifdef IDO_71
             error(MSG_PARTIAL_BIT_CONSTANT, LEVEL_WARNING, curloc, bitSize, isHex ? "hex" : "octal",
                   get_type_name(TREE_CODE(TREE_TYPE(yylval.node))));
+#else
+            error(MSG_PARTIAL_BIT_CONSTANT, LEVEL_WARNING, curloc, isHex ? "hex" : "octal",
+                  get_type_name(TREE_CODE(TREE_TYPE(yylval.node))));
+#endif
         }
         return CONSTANT;
     }
@@ -1518,7 +1527,7 @@ int cpp_line_ptr(char* arg0, char* arg1, int arg2) {
     int var_a0;
     int sp50;
     int sp4C;
-    unsigned int var_a1;
+    int var_a1;
     int var_v1;
     int var_v0_2;
     char* var_a3;
@@ -1673,7 +1682,9 @@ void init_scan(void) {
     mk_parse_symb(string_to_symbol("if", 2), IF, 0);
     mk_parse_symb(string_to_symbol("int", 3), INT, 0);
     mk_parse_symb(string_to_symbol("long", 4), LONG, 0);
+#ifdef IDO_71
     mk_parse_symb(string_to_symbol("__long_long", 11), LONGLONG, 0);
+#endif
     mk_parse_symb(string_to_symbol("return", 6), RETURN, 0);
     mk_parse_symb(string_to_symbol("register", 8), REGISTER, 0);
     mk_parse_symb(string_to_symbol("switch", 6), SWITCH, 0);

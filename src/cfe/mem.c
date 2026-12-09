@@ -2,8 +2,12 @@
 
 #define REGION_SIZE 0x1000
 
+#ifdef IDO_71
 char* ident =
     "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/mem.c,v 1.2 1994/07/18 00:21:05 dlai Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/mem.c,v 1.2 1994/07/18 00:21:05 dlai Exp $";
+#endif
 
 void* Malloc(size_t size) {
     void* ret;

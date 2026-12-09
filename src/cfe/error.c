@@ -8,8 +8,12 @@
 
 #include "common.h"
 
+#ifdef IDO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/error.c,v 1.9 1994/06/15 00:22:07 "
               "rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/error.c,v 1.9 1994/06/15 00:22:07 rdahl Exp $";
+#endif
 
 typedef struct ErrorStruct {
     /* 0x00 */ struct LinkedListEntry link;

@@ -1,6 +1,10 @@
 %{
 #include "common.h"
+#ifdef IDO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/c.y,v 1.17 1995/02/27 21:57:39 rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/c.y,v 1.15 1993/10/19 00:17:51 rdahl Exp $";
+#endif
 
 #define YYMAXDEPTH 800
 
@@ -203,7 +207,11 @@ static TreeNode* make_pre_update_cast(int pre_update_code, int location, TreeNod
 %token	<location>		PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP AND_OP OR_OP GE_OP NE_OP EQ_OP
 						MUL_ASSIGN DIV_ASSIGN REM_ASSIGN ADD_ASSIGN SUB_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN XOR_ASSIGN OR_ASSIGN
 						TYPEDEF EXTERN STATIC AUTO REGISTER
+%ifdef IDO_71
 						CHAR SHORT INT LONG LONGLONG SIGNED UNSIGNED FLOAT DOUBLE CONST VOLATILE VOID
+%else
+						CHAR SHORT INT LONG SIGNED UNSIGNED FLOAT DOUBLE CONST VOLATILE VOID
+%endif
 						STRUCT UNION ENUM
 						ELLIPSIS
 %token	<identifier>	TYPE_IDENT
@@ -712,6 +720,7 @@ type_specifier
 			$$.location = $1;
 			cur_lvl->type_ident_expected = FALSE;
 		}
+%ifdef IDO_71
 	| LONGLONG
 		{
 			$$.type = NULL;
@@ -720,6 +729,7 @@ type_specifier
 			$$.location = $1;
 			cur_lvl->type_ident_expected = FALSE;
 		}
+%endif
 	| SIGNED
 		{
 			$$.type = NULL;

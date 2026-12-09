@@ -1,8 +1,12 @@
 #include "common.h"
 #include "signal.h"
 
+#ifdef IDO_71
 char* ident =
     "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/os.c,v 1.2 1992/08/12 21:07:39 wsj Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/os.c,v 1.2 1992/08/12 21:07:39 wsj Exp $";
+#endif
 
 static int D_1001D864[] = { -1,
                             MSG_HANGUP,

@@ -2,6 +2,13 @@
 #include "cmplrs/ucode.h"
 #include "common.h"
 
+#ifdef IDO_71
+char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/codegen.c,v 1.34 1995/06/14 "
+              "18:50:25 rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/codegen.c,v 1.32 1994/07/13 23:13:42 rdahl Exp $";
+#endif
+
 typedef struct UnkCodegen_Struct_s {
     TreeNode node;
     unsigned int unk18;

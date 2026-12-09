@@ -74,7 +74,7 @@ DISASSEMBLER_FLAGS := --no-emit-cpload --Mreg-names o32 --no-use-fpccsr \
 	--print-new-file-boundaries --asm-jtbl-label jlabel --asm-data-label dlabel
 
 YACC := $(YACCDIR)/yacc
-YFLAGS := -p $(YACCDIR)/yaccpar -t
+YFLAGS := -p $(abspath $(YACCDIR)/yaccpar) -t
 
 IRIX_BASE ?= ido
 IRIX_USR_DIR ?= $(IRIX_BASE)/$(VERSION)/usr
@@ -106,28 +106,17 @@ endif
 
 LDFLAGS := -nostdlib -L$(RECOMP)/ido/$(VERSION)/usr/lib/ -lc
 
-OPTFLAGS := -O1
-MIPS_VERSION := -mips2
+OPTFLAGS := -O2
+MIPS_VERSION := $(if $(filter 5.3,$(VERSION)),-mips1,-mips2)
 ASFLAGS := -march=vr4300 -32 -Iinclude -KPIC
 IDO_WARNINGS := -fullwarn -woff 624,649,838,712,835
 CFLAGS += -G 0 -KPIC -Xcpluscomm $(IINC) -nostdinc -Wab,-r4300_mul \
 	$(IDO_WARNINGS) -D$(IDO_VERSION)
 
-# Per-directory optimization overrides needed to match the original binaries.
-build/src/7.1/libmld/%.o: OPTFLAGS := -O2
-build/src/7.1/as0/%.o: OPTFLAGS := -O2
-build/src/7.1/as1/%.o: OPTFLAGS := -O2
-build/src/7.1/cfe/%.o: OPTFLAGS := -O2
-build/src/7.1/ugen/%.o: OPTFLAGS := -O2 -Olimit 1600
-build/src/7.1/libu/%.o: OPTFLAGS := -O2
-build/src/7.1/libp/%.o: OPTFLAGS := -O2
-build/src/5.3/as0/%.o: OPTFLAGS := -O2
-build/src/5.3/as0/%.o: MIPS_VERSION := -mips1
-build/src/5.3/ugen/%.o: OPTFLAGS := -O2 -Olimit 1600
-build/src/5.3/ugen/%.o: MIPS_VERSION := -mips1
-build/src/5.3/libu/%.o: OPTFLAGS := -O2
-build/src/5.3/libp/%.o: OPTFLAGS := -O2
-build/src/5.3/libmld/%.o: OPTFLAGS := -O2
+# Per-directory overrides needed to match the original binaries.
+build/src/$(VERSION)/cc/%.o: OPTFLAGS := -O1
+build/src/$(VERSION)/ugen/%.o: OPTFLAGS += -Olimit 1600
+build/src/5.3/cfe/%.o: CFLAGS += -U__INLINE_INTRINSICS
 
 # ---------------------------------------------------------------------------
 # Sources and generated objects
@@ -213,6 +202,14 @@ $(RECOMP):
 $(YACC):
 	gcc -std=c99 $(YACCDIR)/*.c -o $(YACC)
 
+# Depend on the version-specific .c explicitly: old .d files list the former
+# shared src/cfe/c.c and would otherwise hide the regenerated parser.
+# The extra -I keeps quoted includes (common.h) working from build/.
+$(Y_FILES:src/%.y=$(BUILD)/src/$(VERSION)/%.o): $(BUILD)/src/$(VERSION)/%.o: $(BUILD)/src/$(VERSION)/%.c
+	@mkdir -p $(@D)
+	$(CC_CHECK) $(CC_CHECK_FLAGS) $(IINC) -I$(ROOTDIR)/src/$(dir $*) $(CHECK_WARNINGS) $(MIPS_BUILTIN_DEFS) -o $@ $<
+	$(CC) -c $(CFLAGS) $(MIPS_VERSION) $(OPTFLAGS) -I$(ROOTDIR)/src/$(dir $*) -o $@ $<
+
 $(BUILD)/src/$(VERSION)/%.o: src/%.c
 	@mkdir -p $(@D)
 	$(CC_CHECK) $(CC_CHECK_FLAGS) $(IINC) $(CHECK_WARNINGS) $(MIPS_BUILTIN_DEFS) -o $@ $<
@@ -228,9 +225,20 @@ $(BUILD)/$(ASM)/%.o: $(ASM)/%.*.s include/macro.inc
 	@mkdir -p $(@D)
 	$(AS) $(ASFLAGS) $(filter %.s,$^) -o $@
 
-%.c: %.y
-	$(YACC) $(YFLAGS) $<
-	mv y.tab.c $@
+# One parser per VERSION: grammars can differ, and a shared src/cfe/c.c would
+# be reused after switching versions. %ifdef/%else/%endif select grammar text;
+# plain #ifdef is left for the C compiler (-D IDO_71/IDO_53). Run yacc in $(@D)
+# so parallel builds do not fight over y.tab.c.
+$(BUILD)/src/$(VERSION)/%.c: src/%.y
+	@mkdir -p $(@D)
+	awk -v ver="$(IDO_VERSION)" '\
+		/^%ifdef IDO_/ { skip = ($$2 != ver); print ""; next } \
+		/^%else/       { skip = !skip; print ""; next } \
+		/^%endif/      { skip = 0; print ""; next } \
+		{ print (skip ? "" : $$0) }' $< > $@.tmp
+	cd $(@D) && $(abspath $(YACC)) $(YFLAGS) $(abspath $@.tmp)
+	mv $(@D)/y.tab.c $@
+	rm -f $@.tmp
 
 # Kept for future matching-ELF work.
 $(BUILD)/$(ASM)/$(VERSION)/%.elf: $(O_FILES)

@@ -1,6 +1,11 @@
 #include "common.h"
 
-char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/modes.c,v 1.1 1992/07/29 18:45:34 wsj Exp $";
+#ifdef IDO_71
+char* ident =
+    "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/modes.c,v 1.1 1992/07/29 18:45:34 wsj Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/modes.c,v 1.1 1992/07/29 18:45:34 wsj Exp $";
+#endif
 
 void init_options(void) {
     options[OPTION_DOLLAR] = FALSE;

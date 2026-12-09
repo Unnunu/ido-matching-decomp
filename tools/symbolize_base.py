@@ -472,6 +472,8 @@ def missing_symbols(
         source_name, source_value = alias or (symbol.name, symbol.value)
         if source_value != symbol.value:
             source_name = symbol.name
+        if source_value > section_size or symbol.size > section_size - source_value:
+            continue
         if source_name != symbol.name:
             if (
                 existing is not None

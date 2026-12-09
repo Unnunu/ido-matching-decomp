@@ -7,8 +7,12 @@ typedef struct UnkTargetStruct {
     /* 0x0C */ int type;
 } UnkTargetStruct; // size = 0x10
 
+#ifdef ISO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/target.c,v 1.2 1993/01/07 "
               "17:49:29 rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/target.c,v 1.2 1993/01/07 17:49:29 rdahl Exp $";
+#endif
 
 char* sc_names[] = { "Template_sc", "Local_sc",  "Heap_sc", "Param_sc",
                      "Readonly_sc", "Static_sc", "Text_sc", "Register_sc" };
@@ -142,40 +146,33 @@ TreeNode* max_type_of_size(int size, int is_signed) {
     // no value returned
 }
 
-// NON_EQUIVALENT
-
 #define SAME_SIGNS(x, y) ((x ^ y) >= 0)
 #define DIFFERENT_SIGNS(x, y) ((x ^ y) < 0)
-#define IS_SIGNED_TYPE(t)                                                                                          \
-    (TREE_CODE(t) == Int_type || TREE_CODE(t) == Long_type || TREE_CODE(t) == Longlong_type ||                    \
-     TREE_CODE(t) == Short_type || TREE_CODE(t) == Signed_type || TREE_CODE(t) == Char_type)
-#define IS_64BIT_TYPE(t) (BASIC_TYPE(t).size == 64)
+#define IS_SIGNED_TYPE(t) ((TREE_CODE(t) >= Char_type && TREE_CODE(t) <= Signed_type) || TREE_CODE(t) == Enum_type)
+#define IS_INTEGRAL_TYPE(t) (TREE_CODE(t) == Enum_type || (TREE_CODE(t) >= Char_type && TREE_CODE(t) <= Ushort_type))
+#define IS_64BIT_TYPE(t) (IS_INTEGRAL_TYPE(t) && BASIC_TYPE(t).size == 64)
 
 int overflows(int expr_code, TreeNode* type, TreeNode* op1, TreeNode* op2) {
-    long long val1 = ICONSTANT(op1).value;
-    long long val2 = ICONSTANT(op2).value;
+    int i1 = (int)ICONSTANT(op1).value;
+    int i2 = (int)ICONSTANT(op2).value;
 
     switch (expr_code) {
         case Plus_expr:
             if (IS_SIGNED_TYPE(type)) {
                 if (IS_64BIT_TYPE(type)) {
-                    return SAME_SIGNS(val1, val2) && DIFFERENT_SIGNS(val1 + val2, val2);
-                } else {
-                    return SAME_SIGNS((int)ICONSTANT(op1).value, (int)ICONSTANT(op2).value) &&
-                           DIFFERENT_SIGNS((int)ICONSTANT(op1).value + (int)ICONSTANT(op2).value,
-                                           (int)ICONSTANT(op2).value);
+                    return SAME_SIGNS(ICONSTANT(op2).value, ICONSTANT(op1).value) &&
+                           DIFFERENT_SIGNS(ICONSTANT(op1).value + ICONSTANT(op2).value, ICONSTANT(op1).value);
                 }
+                return SAME_SIGNS(i1, i2) && DIFFERENT_SIGNS(i1 + i2, i1);
             }
             break;
         case Minus_expr:
             if (IS_SIGNED_TYPE(type)) {
                 if (IS_64BIT_TYPE(type)) {
-                    return DIFFERENT_SIGNS(val1, val2) && DIFFERENT_SIGNS(val1 - val2, val2);
-                } else {
-                    return DIFFERENT_SIGNS((int)ICONSTANT(op1).value, (int)ICONSTANT(op2).value) &&
-                           DIFFERENT_SIGNS((int)ICONSTANT(op1).value - (int)ICONSTANT(op2).value,
-                                           (int)ICONSTANT(op2).value);
+                    return DIFFERENT_SIGNS(ICONSTANT(op2).value, ICONSTANT(op1).value) &&
+                           DIFFERENT_SIGNS(ICONSTANT(op1).value - ICONSTANT(op2).value, ICONSTANT(op1).value);
                 }
+                return DIFFERENT_SIGNS(i1, i2) && DIFFERENT_SIGNS(i1 - i2, i1);
             }
             break;
         case Mult_expr:
@@ -183,38 +180,35 @@ int overflows(int expr_code, TreeNode* type, TreeNode* op1, TreeNode* op2) {
                 if (IS_64BIT_TYPE(type)) {
                     long long a0 = ICONSTANT(op1).value;
                     long long a1 = ICONSTANT(op2).value;
+                    long long q;
 
                     if (a0 != 0 && a1 != 0 && a0 != 1 && a1 != 1) {
                         if (a0 < 0) {
-                            if (a0 == __LONGLONG_MIN) {
+                            if (a0 == __LONGLONG_MIN)
                                 return TRUE;
-                            }
                             a0 = -a0;
                         }
                         if (a1 < 0) {
-
-                            if (a1 == __LONGLONG_MIN) {
+                            if (a1 == __LONGLONG_MIN)
                                 return TRUE;
-                            }
                             a1 = -a1;
                         }
-                        return a1 > __LONGLONG_MAX / a0;
+                        q = __LONGLONG_MAX / a0;
+                        return a1 > q;
                     }
                 } else {
-                    int a0 = (int)ICONSTANT(op1).value;
-                    int a1 = (int)ICONSTANT(op2).value;
+                    int a0 = i1;
+                    int a1 = i2;
                     if (a0 != 0 && a1 != 0 && a0 != 1 && a1 != 1) {
                         if (a0 < 0) {
-                            if ((int)ICONSTANT(op1).value == INT_MIN) {
+                            if (a0 == INT_MIN)
                                 return TRUE;
-                            }
                             a0 = -a0;
                         }
                         if (a1 < 0) {
-                            if ((int)ICONSTANT(op2).value == INT_MIN) {
+                            if (a1 == INT_MIN)
                                 return TRUE;
-                            }
-                            a1 = -(int)ICONSTANT(op2).value;
+                            a1 = -a1;
                         }
                         return a1 > INT_MAX / a0;
                     }
@@ -225,9 +219,8 @@ int overflows(int expr_code, TreeNode* type, TreeNode* op1, TreeNode* op2) {
             if (IS_SIGNED_TYPE(type)) {
                 if (IS_64BIT_TYPE(type)) {
                     return ICONSTANT(op1).value == __LONGLONG_MIN && ICONSTANT(op2).value == -1;
-                } else {
-                    return (int)ICONSTANT(op1).value == INT_MIN && (int)ICONSTANT(op2).value == -1;
                 }
+                return i1 == INT_MIN && i2 == -1;
             }
             break;
     }
@@ -245,6 +238,9 @@ double str_to_double(char* str, int location, int warning_level) {
     }
     return result;
 }
+
+#undef FLT_MAX
+#define FLT_MAX 3.40282347E+38
 
 float str_to_float(char* str, int location, int warning_level) {
     double result;

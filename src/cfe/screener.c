@@ -24,8 +24,13 @@ struct WCharArray {
 };
 
 // .data
+#ifdef IDO_71
 char* ident = "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/screener.c,v 1.4 1993/01/21 "
               "15:14:40 hanny Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/screener.c,v 1.4 1993/01/21 15:14:40 hanny Exp $";
+#endif
+
 struct LegalTypeSpecifier legal_ts[] = {
     { TYPESPEC_CHAR, NULL },
     { TYPESPEC_INT, NULL },

@@ -36,7 +36,7 @@ SRC = ROOT / "src"
 SYMBOLS = ROOT / "symbols"
 
 VERSIONS = ("5.3", "7.1")
-SOURCE_EXTS = (".c", ".p")
+SOURCE_EXTS = (".y", ".c", ".p")
 TARGET_SUFFIXES = (".text.s", ".data.s", ".rodata.s", ".bss.s")
 MIN_VERSION = "3.8.3"
 

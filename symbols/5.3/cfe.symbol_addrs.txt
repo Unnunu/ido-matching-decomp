@@ -1,0 +1,4 @@
+imp_to_act = 0x10004DE4; // size:0x2ca
+act_to_imp = 0x100050B0; // size:0x2ca
+fmts_arr = 0x10005910; // size:0x8b0
+yyreds = 0x10004344; // size:0x460

@@ -1224,15 +1224,18 @@ void debugger(TreeNode* arg) {
 
 TreeNode* duplicate_node(TreeNode* t) {
     TreeNode* copy;
-
+#ifdef IDO_71
     if (t == NULL) {
         return NULL;
     }
+#endif
 
     switch (TREE_CODE(t)) {
+#ifdef IDO_71
         case Error_mark:
             copy = make(Error_mark, TREE_LOCATION(t));
             break;
+#endif
         case Id_decl:
             copy = make(Id_decl, TREE_LOCATION(t), ID_DECL(t).id);
             ID_DECL(copy).init_value = ID_DECL(t).init_value;
@@ -1338,7 +1341,8 @@ TreeNode* duplicate_node(TreeNode* t) {
                     copy = make_iconstant(TREE_LOCATION(t), TREE_TYPE(t), UICONSTANT(t).value);
                     break;
                 default:
-                    __assert("FALSE", "tree.c", 0x5BB);
+
+                    __assert("FALSE", "tree.c", 1467);
             }
             break;
         case Addr_expr:

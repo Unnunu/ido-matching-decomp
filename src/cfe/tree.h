@@ -96,6 +96,9 @@
 #define GET_PRAGMA(t) (*((TreeNode_Pragma*)t))
 #define ACCESS_SPEC(t) (*((TreeNode_Access_spec*)t))
 
+#define ICONSTANT2(t) (*((TreeNode_IConstant2*)t))
+#define UICONSTANT2(t) (*((TreeNode_UIConstant2*)t))
+
 #define IS_STD_TREE(t)                                                                                               \
     (t == char_type || t == double_type || t == int_type || t == int_type || t == float_type || t == long_type ||    \
      t == longlong_type || t == longdouble_type || t == short_type || t == signed_type || t == unsigned_type ||      \

@@ -1,7 +1,11 @@
 #include "common.h"
 
+#ifdef IDO_71
 char* ident =
     "$Header: /hosts/bonnie/proj/irix6.4-ssg/isms/cmplrs/targucode/cfe/RCS/cfe.c,v 1.3 1992/10/15 17:36:12 rdahl Exp $";
+#else
+char* ident = "$Header: /proj/irix5.3/isms/cmplrs/cfe/RCS/cfe.c,v 1.3 1992/10/15 17:36:12 rdahl Exp $";
+#endif
 
 // NON_MATCHING
 // url: https://decomp.me/scratch/74NVp
