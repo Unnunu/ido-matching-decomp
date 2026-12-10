@@ -83,7 +83,11 @@ void handler(void);
 void cleanup(void);
 void whats(void);
 void settimes(void);
+#ifdef IDO_71
 void dotime(const char* programName);
+#else
+void dotime(void);
+#endif
 static char* func_0042FD7C(const char* name, char** dirs);
 int isdir(const char* path);
 int regular_file(const char* path);
@@ -91,10 +95,12 @@ int regular_not_writeable(const char* path);
 // basename
 // dirname
 static const char* func_00430414(char* arg0, int arg1);
+#ifdef IDO_71
 int force_use_cfront(int argc, char** argv);
 void exec_OCC(int argc, char** argv);
+#endif
 int add_cxx_symbol_options(void);
-// init_curr_dir
+void init_curr_dir(void);
 char* full_path(const char* relative_path);
 void add_static_opt(char* opt);
 void record_static_fileset(const char* arg0);
@@ -106,10 +112,19 @@ static void func_00431A3C(int argc, char** argv);
 static void func_00431B38(int first, int count);
 // func_00431B88
 static void func_00431D00(const char* arg0);
+#ifdef IDO_71
 static void func_00431DD8(void);
+#endif
+#ifndef IDO_71
+void save_off_command_line(int argc, char** argv);
+#endif
 // skip_old_ii_controls
 char* make_ii_file_name(const char* arg0);
+#ifdef IDO_71
 void update_instantiation_info_file(const char* arg0, const char* arg1);
+#else
+void update_instantiation_info_file(const char* arg0);
+#endif
 static int stop_on_exit(pid_t arg0);
 static void my_psema(void);
 static void my_vsema(void);
@@ -133,8 +148,6 @@ typedef int UNK_TYPE;
 //! e.g. if something increments it.
 #ifdef IDO_71
 char* LD = "ld";
-#else
-char* LD; // TODO REMOVE
 #endif
 
 #ifndef IDO_71
@@ -225,8 +238,6 @@ char* btou = NULL;
 char* utob = NULL;
 #ifdef IDO_71
 char* strip = NULL;
-#else
-char* strip; // TODO REMOVE
 #endif
 char* patch = NULL;
 char* filter = NULL;
@@ -237,8 +248,6 @@ char* sbrepos = NULL;    //!< argument of "-YR". @see smart_build
 #ifdef IDO_71
 int do_strip = FALSE; //!< flag, boolean. For C++ compilers, whether to run strip (for C passed on to `ld` as "-s"
                       //!< instead). Set by "-s".
-#else
-int do_strip; // TODO REMOVE
 #endif
 int no_prelink = FALSE; //! flag, boolean. For C++ compilers, whether to not run the prelinker, `edg_prelink` (used for
                         //! ".ii" files containing template instantiation information). Set by "-no_prelink". @see
@@ -274,8 +283,6 @@ char* LibSort = NULL;
 char* LibProf1 = " -lprof";
 #ifdef IDO_71
 char* LibGProf1 = " -lgprof";
-#else
-char* LibGProf1; // TODO REMOVE
 #endif
 char* LibXmalloc = " -lxmalloc";
 char* LibMld = " -lmld";
@@ -313,8 +320,6 @@ char* libsort_b = NULL;
 char* libprof = NULL;
 #ifdef IDO_71
 char* libgprof = NULL;
-#else
-char* libgprof; // TODO REMOVE
 #endif
 char* libxmalloc = NULL;
 char* libxmalloc_b = NULL;
@@ -324,9 +329,6 @@ char* libmld = NULL;
 #ifdef IDO_71
 char* xpg_env = NULL; //!< value of `_XPG` environment variable
 int xpg_flag = FALSE; //!< boolean. Whether `_XPG` environment variable has been specified.
-#else
-char* xpg_env; // TODO REMOVE
-int xpg_flag;  // TODO REMOVE
 #endif
 int crtn_required =
     TRUE; //!< flag, boolean. On by default, unset by "-crt0", set by "-crt1", ANSICHOICE_ANSI and ANSICHOICE_ANSIPOSIX
@@ -356,14 +358,22 @@ list uldflags;
 list usplitflags;
 list umergeflags;
 list uloopflags;
+#ifndef IDO_71
+static char* B_1000A48C;
+#endif
 list uopt0flags;
+#ifndef IDO_71
+static char* B_1000A49C;
+#endif
 list ddoptflags;
 list optflags;
 list genflags;
 list asflags;
 list as1flags;
 list ldflags;
+#ifdef IDO_71
 list nldflags;
+#endif
 list ftocflags;
 list cordflags;
 list srcfiles;
@@ -394,6 +404,7 @@ char* fopt = NULL;
 char* copt = NULL;
 list staticopts;
 
+#ifdef IDO_71
 static int D_1000BF74 = FALSE;  //!< flag, boolean. Whether to perform static analysis. Set by "-sa".
 static int D_1000BF78 = FALSE;  //!< flag, boolean. Static analysis, no source. Set by "-sa,nosrc".
 static int D_1000BF7C = TRUE;   //!< boolean. Related to exception handling, used in force_use_cfront().
@@ -401,12 +412,26 @@ static char* D_1000BF80 = NULL; //!< Static analysis directory
 static char* D_1000BF84 = NULL; //!< Static fileset
 static int D_1000BF88 =
     FALSE; //!< flag, pseudoboolean. Disables adding to `staticopt` with add_static_opt(). Set by "-sa_fs"
-
 static int D_1000BF8C = TRUE; //!< flag, boolean. For C++ compilers, whether to use "usr/lib/DCC/" paths for `uopt`,
                               //!< `ugen`, `as1`. Set by enabling environment variable "DCC_STD_PATHS"
 static int D_1000BF90 =
     FALSE; //!< boolean. Related to unused warnings. Set by using "DCC" compiler, unset by `D_1000BF8C` off, "-old_ld".
 static int D_1000BF94 = FALSE; //!< boolean. Disables use of "-new_ld" or "-old_ld". Never set.
+#else
+// TODO figure out real variables
+static int D_1000BF74 = FALSE;  //!< flag, boolean. Whether to perform static analysis. Set by "-sa".
+static int D_1000BF78 = FALSE;  //!< flag, boolean. Static analysis, no source. Set by "-sa,nosrc".
+static int D_1000BF7C;          //!< boolean. Related to exception handling, used in force_use_cfront().
+static char* D_1000BF80 = NULL; //!< Static analysis directory
+static char* D_1000BF84 = NULL; //!< Static fileset
+static int D_1000BF88; //!< flag, pseudoboolean. Disables adding to `staticopt` with add_static_opt(). Set by "-sa_fs"
+static int D_1000BF8C = FALSE; //!< flag, boolean. For C++ compilers, whether to use "usr/lib/DCC/" paths for `uopt`,
+                               //!< `ugen`, `as1`. Set by enabling environment variable "DCC_STD_PATHS"
+static int D_1000BF90 =
+    TRUE;              //!< boolean. Related to unused warnings. Set by using "DCC" compiler, unset by `D_1000BF8C` off,
+                       //!< "-old_ld".
+static int D_1000BF94; //!< boolean. Disables use of "-new_ld" or "-old_ld". Never set.
+#endif
 
 int Eflag = FALSE; //!< flag, pseudoboolean. Only preprocess, do not run subsequent passes, output to stdout. Set by
                    //!< "-E", "-H", "-M".
@@ -419,8 +444,6 @@ int gflag = 0; //!< Option. Debugging level, 0 by default. Set by "-gN", N one o
 int pflag = 0; //!< Option. Enabled profiling level. Set to 1 by "-p" or "-pg".
 #ifdef IDO_71
 int pgflag = 0; //!< Option. Related to profiling. Set to 1 by "-pg".
-#else
-int pgflag; // TODO REMOVE
 #endif
 
 int jflag = FALSE; //!< flag, pseudoboolean. Only process to ucode, do not run subsequent passes, output to file with
@@ -439,8 +462,6 @@ int vflag = FALSE; //! flag, boolean. Whether to print verbose output of compila
 #ifdef IDO_71
 int time_flag =
     FALSE; //! flag, boolean. Whether to print execution times for called programs. Set by "-showt" and "-v".
-#else
-int time_flag; // TODO REMOVE
 #endif
 int execute_flag =
     TRUE; //! flag, boolean. Whether to execute the programs called. Unset by "-show0" and "-show_defaults".
@@ -451,8 +472,6 @@ int Kflag = FALSE; //! flag, pseudoboolean. Whether to keep intermediate files f
                    //! TODO: document extensions
 #ifdef IDO_71
 int nodeflib = FALSE; //! flag, boolean. Do not use libraries? Set by "-nodeflib"
-#else
-int nodeflib; // TODO REMOVE
 #endif
 int minus_M = FALSE; //! flag, pseudoboolean. Whether to use preprocessor to generate dependencies for `make`, write to
                      //! stdout, do not run subsequent passes. Set by "-M".
@@ -522,7 +541,6 @@ int mips1flag = FALSE; //!< flag, boolean. Set by "-mips1".
 int mips2flag = TRUE;  //!< flag, boolean. Set by "-mips2". @see mips2_spec_flag
 int mips3flag = FALSE; //!< flag, boolean. Set by "-mips3" and in several other places.
 #else
-int mips2_spec_flag; // TODO REMOVE
 int mips1_spec_flag =
     FALSE; //!< flag, boolean. Whether "-mips1" has been passed explicitly (and not overridden). Set by "-mips1".
 //! Only one of the following can be set at once.
@@ -588,8 +606,6 @@ int tfp_flag = FALSE; //!< flag, boolean. Set by "-tfp"
 int abi_flag = 0;
 #ifdef IDO_71
 int NoMoreOptions = FALSE; //!< flag, pseudoboolean
-#else
-int NoMoreOptions; // TODO REMOVE
 #endif
 int memory_flag = 0;            // Probably meant to be boolean, but is checked for being larger than 1 in print_mem
 int default_call_shared = TRUE; //!< flag, boolean. Default to "-call_shared"?
@@ -701,8 +717,6 @@ int edison_type = EDISON_TYPE_1; //!< Uses `EdisonType` enum. Set based on `ansi
 
 #ifdef IDO_71
 int exception_handling = FALSE; //!< flag, boolean. Whether to use exception handling in C++.
-#else
-int exception_handling; // TODO REMOVE
 #endif
 char* Gnum = "0";       //!< argument to pass with "-G"
 char* tstring;          //!< Used as the first argument of relocate_passes()
@@ -853,7 +867,7 @@ int main(int argc, char** argv) {
     register char* var_s1;
     register char* var_s2;
 #ifndef IDO_71
-    int todo_remove;
+    register int s1;
 #endif
     int sp148;
     char* sp144;
@@ -1202,8 +1216,8 @@ int main(int argc, char** argv) {
 #ifndef IDO_71
     sp12C = getenv("DCC_STD_PATHS");
     D_1000BF8C = (sp12C == NULL) || (sp12C[0] == '\0') || sp12C[0] == '0';
-    if (!D_1000BF8C) {
-        D_1000BF90 = D_1000BF8C;
+    if (compiler == COMPILER_1) {
+        save_off_command_line(argc, argv);
     }
 #endif
 
@@ -1229,13 +1243,13 @@ int main(int argc, char** argv) {
     if (!D_1000BF8C) {
         D_1000BF90 = D_1000BF8C;
     }
-#endif
 
     if (force_use_cfront(argc, argv)) {
         exec_OCC(argc, argv);
     }
 
     func_00431A3C(argc, argv);
+#endif
 
     tmpdir = getenv("TMPDIR");
     if (tmpdir == NULL) {
@@ -1266,7 +1280,9 @@ int main(int argc, char** argv) {
             irix4 = TRUE;
             Gnum = "8";
         } else if (strcmp(argv[i], "-coff") == 0) {
+#ifdef IDO_71
             LD = "old_ld";
+#endif
             coff_spec = TRUE;
             kpic_flag = FALSE;
             Gnum = "8";
@@ -1280,14 +1296,19 @@ int main(int argc, char** argv) {
             Gnum = "8";
         } else if (strcmp(argv[i], "-abi") == 0) {
             abi_flag = 1;
+#ifdef IDO_71
             mips1flag = TRUE;
             mips2flag = FALSE;
+#endif
         } else if (strcmp(argv[i], "-O3") == 0) {
             Oflag = 3;
-        } else if (strcmp(argv[i], "-old_ld") == 0) {
+        }
+#ifdef IDO_71
+        else if (strcmp(argv[i], "-old_ld") == 0) {
             LD = "old_ld";
             D_1000BF90 = FALSE;
         }
+#endif
     }
 
     if ((compiler == COMPILER_1) || (compiler == COMPILER_2) || (compiler == COMPILER_3) || (compiler == COMPILER_4)) {
@@ -1313,15 +1334,23 @@ int main(int argc, char** argv) {
                         if ((argv[i][3] == '\0') && ((argv[i][2] == 'B') || (argv[i][2] == 'L'))) {
                             if (argv[i][2] == 'B') {
                                 if (Bflag && (targetsex != BIGENDIAN)) {
+#ifdef IDO_71
                                     error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                                           "-EB or -EL must precede any -B flags for ucode compilers.\n");
+#else
+                                    error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-EB or -EL must precede any -B flags\n");
+#endif
                                     exit(2);
                                 }
                                 targetsex = BIGENDIAN;
                             } else { // argv[i][2] == 'L'
                                 if (Bflag && (targetsex != LITTLEENDIAN)) {
+#ifdef IDO_71
                                     error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                                           "-EB or -EL must precede any -B flags for ucode compilers.\n");
+#else
+                                    error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-EB or -EL must precede any -B flags\n");
+#endif
                                     exit(2);
                                 }
                                 targetsex = LITTLEENDIAN;
@@ -1385,7 +1414,9 @@ int main(int argc, char** argv) {
     process_config(argc, argv);
     parse_command(argc - 1, argv + 1);
 
-    func_00431DD8();
+#ifdef IDO_71
+    func_00431DD8(); // TODO not sure it's right function
+#endif
 
     if (D_1000BF74) {
         if (D_1000BF80 == NULL) {
@@ -1454,8 +1485,12 @@ int main(int argc, char** argv) {
     }
 
     if ((srcexists == 0) && (cflag || Sflag)) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "no source file for ucode compilers.\n");
         exit(4);
+#else
+        error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "no source file\n");
+#endif
     }
 
     if (mp_flag && (gflag != 0) && (mp_flag & 1)) {
@@ -1482,25 +1517,35 @@ int main(int argc, char** argv) {
     if (Oflag >= 3 && Oflag >= 3 && Oflag >= 3) {}
 
     if (kpic_flag && (strcmp(Gnum, "0") != 0) && (Oflag < 3)) {
+#ifdef IDO_71
         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
               "-KPIC (the default) is only compatible with -G 0 for ucode compilers, changing to -G 0. \n");
+#else
+        error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
+              "-KPIC (the default) is only compatible with -G 0, changing to -G 0. \n");
+#endif
         Gnum = "0";
     }
 
     if ((abi_flag != 0) && non_shared) {
+#ifdef IDO_71
         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
               "-non_shared is not compatible with -abi for ucode compilers, changing to -abi.\n");
+#else
+        error(ERRORCAT_WARNING, NULL, 0, NULL, 0, "-non_shared is not compatible with -abi, changing to -abi.\n");
+#endif
         non_shared = FALSE;
         kpic_flag = TRUE;
         Gnum = "0";
     }
-
+#ifdef IDO_71
     if ((Oflag >= 3) && (compiler == COMPILER_4)) {
         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
               "-O3 is not supported for assembly compiles for ucode compilers; changing to -O2.\n");
         Oflag = 2;
         uload = FALSE;
     }
+#endif
 
     get_host_chiptype();
 
@@ -1597,7 +1642,11 @@ int main(int argc, char** argv) {
         exit(2);
     }
     if (mips3flag && !thirty2bitflag) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-mips3 implies -64bit for ucode compilers, which is not supported.\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-mips3 implies -64bit, which is not supported.\n");
+#endif
         exit(2);
     }
     if (irix4 && (compiler == COMPILER_1) && (c_compiler_choice != C_COMPILER_CHOICE_0)) {
@@ -1609,8 +1658,12 @@ int main(int argc, char** argv) {
         exit(2);
     }
     if ((cflag || Sflag || nocode || Eflag || Pflag) && make_edison_shlib) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
               "-shared can be specified only when a link is to be performed for ucode compilers\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-shared can be specified only when a link is to be performed\n");
+#endif
         exit(2);
     }
 
@@ -1620,8 +1673,12 @@ int main(int argc, char** argv) {
     if ((compiler == COMPILER_1) &&
         ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3)) && Fflag &&
         smart_build) {
+#ifdef IDO_71
         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
               "-F and -smart cannot be specified together for ucode compilers: -smart ignored\n");
+#else
+        error(ERRORCAT_WARNING, NULL, 0, NULL, 0, "-F and -smart cannot be specified together: -smart ignored\n");
+#endif
         smart_build = FALSE;
     }
     if ((default_template_instantiation_mode != 0) && !force_prelink) {
@@ -1650,7 +1707,11 @@ int main(int argc, char** argv) {
     if (dmips_emit == 0) {
         if (mips2flag) {
             if (dwopcodeflag) {
+#ifdef IDO_71
                 error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't mix -mips2 with -dwopcode for ucode compilers\n");
+#else
+                error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't mix -mips2 with -dwopcode\n");
+#endif
                 exit(2);
             }
             addstr(&execlist, "-Dmips=2");
@@ -1745,24 +1806,50 @@ int main(int argc, char** argv) {
     }
 
     if ((compiler == COMPILER_6) && nolockflag && lpilockflag) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
               "Conflicting flags; -nolock and -lpilock can't both be specified for ucode compilers\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "Conflicting flags; -nolock and -lpilock can't both be specified\n");
+#endif
         exit(2);
     }
-
+#ifdef IDO_71
     if ((Oflag >= 3) && cflag && (srcfiles.length == 1)) {
         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
               "-c should not be used with ucode -O3 -o32 on a single file; use -j instead to get inter-module "
               "optimization.\n");
     }
-
+#endif
     if ((srcfiles.length >= 2) && (compiler == COMPILER_4) && !Eflag && !Pflag) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "only one source file can be specified with %s for ucode compilers\n",
               "as");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "only one source file can be specified with %s\n", "as");
+#endif
         exit(2);
     }
 
     mktempstr();
+
+#ifndef IDO_71
+    if (compiler == COMPILER_1 && gflag >= 2) {
+        FILE* sp120_;
+
+        sp120_ = fopen(tempstr[33], "w");
+        if (sp120_ != NULL) {
+
+            fprintf(sp120_, "%s %s%s%s\n", progname, (srcfiles.length == 1 && !cflag) ? "-c " : "",
+                    (srcfiles.length == 1 && !cflag) || (B_1000A49C == NULL) ? "" : B_1000A49C, B_1000A48C);
+            init_curr_dir();
+            fprintf(sp120_, "%s\n", D_1000C1D0);
+            fclose(sp120_);
+        } else {
+            error(ERRORCAT_WARNING, NULL, 0, NULL, 0, "cannot open commandfile '%s'\n", tempstr[33]);
+        }
+    }
+#endif
 
     // Main loop for program execution, runs per source file
     for (i = 0; (i < srcfiles.length) || uload; i++) {
@@ -1774,7 +1861,11 @@ int main(int argc, char** argv) {
         // Finished srcfiles, `uload` on.
         if (i == srcfiles.length) {
             uload = FALSE;
+#ifdef IDO_71
             if ((runerror == 0) && !Eflag && !Pflag) {
+#else
+            if (runerror == 0) {
+#endif
                 if (uoutfile == NULL) {
                     addstr(&srcfiles, "u.out.?");
                 } else if (getsuf(uoutfile) != '\0') {
@@ -1798,11 +1889,15 @@ int main(int argc, char** argv) {
         if (srcfiles.length >= 2) {
             fprintf(stderr, "%s:\n", srcfiles.entries[i]);
         }
+#ifdef IDO_71
         if (NoMoreOptions && (*srcfiles.entries[i] == '-')) {
             passin = func_00433534(srcfiles.entries[i]);
         } else {
             passin = srcfiles.entries[i];
         }
+#else
+        passin = srcfiles.entries[i];
+#endif
         if (compiler != COMPILER_4) {
             srcsuf = getsuf(srcfiles.entries[i]);
             if (srcsuf == 'm') {
@@ -1813,7 +1908,11 @@ int main(int argc, char** argv) {
         }
         if ((Hchar == 'f') || (Hchar == 's') || (Hchar == 'm') || (Hchar == 'o') || (Hchar == 'k') || (Hchar == 'c') ||
             Kflag || (srcsuf == 'B') || (srcsuf == 'U') || (srcsuf == 'O') || (srcsuf == 'G') || (srcsuf == 'S') ||
-            (srcsuf == 'M') || (srcsuf == 'V') || (srcsuf == 'D') || (srcsuf == 'Q')) {
+            (srcsuf == 'M') ||
+#ifndef IDO_71
+            s1 == 6 || // ??? UB?
+#endif
+            (srcsuf == 'V') || (srcsuf == 'D') || (srcsuf == 'Q')) {
             tmpst = 0;
             if ((compiler == COMPILER_4) && (getsuf(srcfiles.entries[i]) == '\0')) {
                 symtab = mkstr(srcfiles.entries[i], ".T", NULL);
@@ -1825,8 +1924,8 @@ int main(int argc, char** argv) {
             symtab = tempstr[0];
         }
 
-        switch (srcsuf) { /* switch 11 */
-            case 's':     /* switch 11 */
+        switch (srcsuf) {
+            case 's':
                 if (compiler == COMPILER_1) {
                     if (compdirs[0] != currcomp) {
                         currcomp = compdirs[0];
@@ -1834,7 +1933,7 @@ int main(int argc, char** argv) {
                     }
                 }
                 /* fallthrough */
-            case 'i': /* switch 11 */
+            case 'i':
                 if (compiler == COMPILER_1) {
                     if (compdirs[0] != currcomp) {
                         currcomp = compdirs[0];
@@ -1842,8 +1941,8 @@ int main(int argc, char** argv) {
                     }
                 }
                 /* fallthrough */
-            case SUF_6: /* switch 11 */
-            case 'c':   /* switch 11 */
+            case SUF_6:
+            case 'c':
                 if (compiler != COMPILER_1) {
                     if (compdirs[1] != currcomp) {
                         currcomp = compdirs[1];
@@ -1858,7 +1957,7 @@ int main(int argc, char** argv) {
                 compchoice = COMP_CHOICE_0;
                 break;
 
-            case 'p': /* switch 11 */
+            case 'p':
                 if (compiler != COMPILER_2) {
                     if (compdirs[2] != currcomp) {
                         currcomp = compdirs[2];
@@ -1872,8 +1971,8 @@ int main(int argc, char** argv) {
                 }
                 break;
 
-            case 'F': /* switch 11 */
-            case 'f': /* switch 11 */
+            case 'F':
+            case 'f':
                 if (compiler != COMPILER_3) {
                     if (compdirs[3] != currcomp) {
                         currcomp = compdirs[3];
@@ -1887,7 +1986,7 @@ int main(int argc, char** argv) {
                 }
                 break;
 
-            case SUF_1: /* switch 11 */
+            case SUF_1:
                 if (compiler != COMPILER_5) {
                     if (compdirs[5] != currcomp) {
                         currcomp = compdirs[5];
@@ -1901,7 +2000,7 @@ int main(int argc, char** argv) {
                 }
                 break;
 
-            case SUF_2: /* switch 11 */
+            case SUF_2:
                 if (compiler != COMPILER_6) {
                     if (compdirs[6] != currcomp) {
                         currcomp = compdirs[6];
@@ -1915,7 +2014,7 @@ int main(int argc, char** argv) {
                 }
                 break;
 
-            case SUF_3: /* switch 11 */
+            case SUF_3:
                 if ((compiler != COMPILER_1) && (compiler != COMPILER_5) && (compiler != COMPILER_6)) {
                     if ((compdirs[1] != currcomp) && (compdirs[5] != currcomp) && (compdirs[6] != currcomp)) {
                         currcomp = compdirs[1];
@@ -2136,7 +2235,11 @@ int main(int argc, char** argv) {
                 addstr(&execlist, "-D_MIPS_ISA=1");
             } else if (mips2flag) {
                 addstr(&execlist, "-D_MIPS_ISA=2");
+#ifdef IDO_71
             } else if (mips3flag) {
+#else
+            } else {
+#endif
                 addstr(&execlist, "-D_MIPS_ISA=3");
             }
             addstr(&execlist, "-D_ABIO32=1");
@@ -2199,7 +2302,9 @@ int main(int argc, char** argv) {
             case SUF_6:   /* switch 13 */
             case 'c':     /* switch 13 */
             case 'h':     /* switch 13 */
+#ifdef IDO_71
                 if ((srcsuf != 'h') || D_1000BF74) {
+#endif
                     if ((compiler == COMPILER_1) &&
                         ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
                         addstr(&execlist, "-D_LANGUAGE_C_PLUS_PLUS=1");
@@ -2220,7 +2325,9 @@ int main(int argc, char** argv) {
                             addstr(&execlist, "-trigraphs");
                         }
                     }
+#ifdef IDO_71
                 }
+#endif
                 break;
 
             case 'p': /* switch 13 */
@@ -2269,11 +2376,23 @@ int main(int argc, char** argv) {
         }
 
         if ((compchoice != COMP_CHOICE_3) && dollar_sign) {
+#ifdef IDO_71
             if (cppchoice == CPP_CHOICE_1) {
                 addstr(&execlist, "-$");
             } else {
                 addstr(&execlist, "-dollar");
             }
+#else
+            if (c_compiler_choice == C_COMPILER_CHOICE_0) {
+                if (cppchoice == CPP_CHOICE_1) {
+                    addstr(&execlist, "-$");
+                } else {
+                    addstr(&execlist, "-dollar");
+                }
+            } else {
+                addstr(&execlist, "-$");
+            }
+#endif
         }
 
         if ((ansichoice == ANSICHOICE_KR) || (ansichoice == ANSICHOICE_XANSI)) {
@@ -2876,9 +2995,11 @@ int main(int argc, char** argv) {
         }
 
     block_1042:
+#ifdef IDO_71
         if (gflag >= 2) {
             func_00431D00(srcfiles.entries[i]);
         }
+#endif
 
         if ((compiler == COMPILER_1) && (c_compiler_choice != C_COMPILER_CHOICE_0)) {
             if (!docpp || oldcppflag || run_sopt || (srcsuf == 'i') || acpp) {
@@ -2989,9 +3110,11 @@ int main(int argc, char** argv) {
             }
             addstr(&execlist, mkstr("-YG", Gnum, NULL));
             addlist(&execlist, &edisonflags);
+#ifdef IDO_71
             if (dollar_sign) {
                 addstr(&execlist, "-$");
             }
+#endif
             if (Fflag) {
                 addstr(&execlist, mkstr("-", NULL));
             } else {
@@ -3155,14 +3278,18 @@ int main(int argc, char** argv) {
                 }
                 continue;
             }
-
+#ifdef IDO_71
             if ((run_sopt && !Kflag) || acpp || oldcppflag || (cmp_flag & 0x10000)) {
                 unlink(passin);
             }
-
             if (NoMoreOptions && (*passout == '-')) {
                 passout = func_00433534(passout);
             }
+#else
+            if ((run_sopt && !Kflag) || acpp || oldcppflag) {
+                unlink(passin);
+            }
+#endif
             passin = passout;
 
             if ((Hchar == 'f') && ucodeflag) {
@@ -4169,6 +4296,7 @@ int main(int argc, char** argv) {
 
             execlist.length = 0;
             addstr(&execlist, "uld");
+#ifdef IDO_71
             if (mips2flag && (sp148 == 0)) {
                 if (strcmp("/", comp_target_root) != 0) {
                     if (non_shared) {
@@ -4208,6 +4336,31 @@ int main(int argc, char** argv) {
                     addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, NULL));
                 }
             }
+#else
+            if ((fiveflag || (strcmp("/", comp_target_root) != 0)) && !Lflag && (strcmp("/", comp_target_root) != 0)) {
+                if (non_shared) {
+                    addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/nonshared/", currcomp, NULL));
+                } else {
+                    addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, NULL));
+                }
+            }
+            if (mips2flag && (sp148 == 0)) {
+                if (strcmp("/", comp_target_root) != 0) {
+                    if (non_shared) {
+                        addstr(&execlist,
+                               mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, "mips2/nonshared", NULL));
+                    } else {
+                        addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, "mips2", NULL));
+                    }
+                } else {
+                    if (non_shared) {
+                        addstr(&execlist, mkstr("-L", runlib, "usr/lib/", currcomp, "mips2/nonshared", NULL));
+                    } else {
+                        addstr(&execlist, mkstr("-L", runlib, "usr/lib/", currcomp, "mips2", NULL));
+                    }
+                }
+            }
+#endif
             if (svr4_systype) {
                 if (compchoice == COMP_CHOICE_1) {
                     addstr(&execlist, mkstr("-SYSTYPE_SVR4", NULL, NULL));
@@ -4237,6 +4390,11 @@ int main(int argc, char** argv) {
             }
             if (!cflag) {
                 addstr(&execlist, crtx);
+#ifndef IDO_71
+                if (pflag) {
+                    addstr(&execlist, libprof);
+                }
+#endif
             } else {
                 addstr(&execlist, "-no_AutoGnum");
                 if (!force_rm_dead_code) {
@@ -4286,9 +4444,12 @@ int main(int argc, char** argv) {
                     (nonshared != 0)) {
                     addspacedstr(&execlist, newstr(libm));
                 }
+#ifdef IDO_71
                 if (pgflag != 0) {
                     addspacedstr(&execlist, newstr(libgprof));
-                } else if (pflag != 0) {
+                } else
+#endif
+                    if (pflag != 0) {
                     addspacedstr(&execlist, newstr(libprof));
                 }
                 if (cmp_flag & 0x10000) {
@@ -4303,11 +4464,13 @@ int main(int argc, char** argv) {
                 if (compiler == COMPILER_3) {
                     if (D_1000C130 == 2) {
                         addstr(&execlist, "-lc_s");
+#ifdef IDO_71
                         if (xpg_flag) {
                             addstr(&execlist, "-dont_warn_unused");
                             addstr(&execlist, "-lgen");
                             addstr(&execlist, "-warn_unused");
                         }
+#endif
                         addstr(&execlist, "-lc");
                     } else {
                         if (irix4 && (B_1000ED74 == 0)) {
@@ -4329,12 +4492,13 @@ int main(int argc, char** argv) {
                         addspacedstr(&execlist, newstr(libdw));
                     }
                 }
-
+#ifdef IDO_71
                 if (xpg_flag) {
                     addstr(&execlist, "-dont_warn_unused");
                     addstr(&execlist, "-lgen");
                     addstr(&execlist, "-warn_unused");
                 }
+#endif
                 addstr(&execlist, "-lc");
                 if (libm_spec) {
                     addstr(&execlist, "-lm");
@@ -4666,12 +4830,14 @@ int main(int argc, char** argv) {
                     error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't overwrite a write-protected file %s \n", passout);
                     exit(2);
                 }
+#ifdef IDO_71
                 if (NoMoreOptions) {
                     *passout = '-';
                     if (*passout != '\0') {
                         passout = func_00433534(passout);
                     }
                 }
+#endif
             } else {
                 passout = tempstr[7];
             }
@@ -4809,7 +4975,10 @@ int main(int argc, char** argv) {
                 runerror++;
                 if (!Kflag) {
                     if ((srcsuf != 'B') && (srcsuf != 'O') && (srcsuf != 'Q') && (srcsuf != 'D') && (srcsuf != 'M') &&
-                        (srcsuf != 'S') && (srcsuf != 'V')) {
+#ifdef IDO_71
+                        (srcsuf != 'S') &&
+#endif
+                        (srcsuf != 'V')) {
                         unlink(passin);
                     }
                     unlink(passout);
@@ -4856,9 +5025,11 @@ int main(int argc, char** argv) {
             addstr(&execlist, "-G");
             addstr(&execlist, Gnum);
             addlist(&execlist, &asflags);
+#ifdef IDO_71
             if (NoMoreOptions && (*passin == '-')) {
                 passin = func_00433534(passin);
             }
+#endif
             addstr(&execlist, passin);
             addstr(&execlist, "-o");
 
@@ -4912,7 +5083,9 @@ int main(int argc, char** argv) {
         {
             execlist.length = 0;
             addstr(&execlist, "as1");
+#ifdef IDO_71
             addstr(&execlist, "-t5_ll_sc_bug");
+#endif
             if (tfp_flag) {
                 addstr(&execlist, "-tfp");
             }
@@ -4976,10 +5149,11 @@ int main(int argc, char** argv) {
             if (!irix4) {
                 addlist(&execlist, &olimitflags);
             }
-
+#ifdef IDO_71
             if (NoMoreOptions && (*passin == '-')) {
                 passin = func_00433534(passin);
             }
+#endif
             addstr(&execlist, passin);
             addstr(&execlist, "-o");
 
@@ -5068,7 +5242,11 @@ int main(int argc, char** argv) {
             if ((compiler == COMPILER_1) &&
                 ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3)) &&
                 !no_prelink) {
+#ifdef IDO_71
                 update_instantiation_info_file(srcfiles.entries[i], passout);
+#else
+                update_instantiation_info_file(passout);
+#endif
             }
         }
     } /* end of main file-processing loop */
@@ -5081,7 +5259,7 @@ int main(int argc, char** argv) {
             exit(0);
         }
     }
-
+#ifdef IDO_71
     if (NoMoreOptions) {
         for (i = 0; i < objfiles.length; i++) {
             if ((objfiles.entries[i][0] == '-') && (strchr(objfiles.entries[i], '.') != NULL)) {
@@ -5089,13 +5267,18 @@ int main(int argc, char** argv) {
             }
         }
     }
+#endif
 
     // linking passes
     if (!cflag && !Sflag && !Eflag && !Pflag && !jflag && (runerror == 0) && (objfiles.length != 0) &&
         (Hchar == '\0') && !nocode) {
         if (old_non_shared && mips2flag && !kpic_flag) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                   "can't mix -mips2 with shared for ucode compilers, try using -non_shared\n");
+#else
+            error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't mix -mips2 with shared, try using -non_shared\n");
+#endif
             default_call_shared = FALSE;
             call_shared = FALSE;
         }
@@ -5139,9 +5322,11 @@ int main(int argc, char** argv) {
                     addstr(&execlist, "-v");
                 }
                 add_prelinker_objects(&execlist, &objfiles);
+#ifdef IDO_71
                 if (xpg_flag) {
                     add_prelinker_objects(&execlist, &dashlfiles);
                 }
+#endif
                 if (run(prelinker, execlist.entries, NULL, NULL, NULL) != 0) {
                     runerror++;
                     goto phase_cord;
@@ -5152,7 +5337,11 @@ int main(int argc, char** argv) {
     phase_ld:
         {
             execlist.length = 0;
+#ifdef IDO_71
             addstr(&execlist, LD);
+#else
+            addstr(&execlist, "ld");
+#endif
             if (kpic_flag && !irix4 && !coff_spec) {
                 addstr(&ldflags, "-KPIC");
             }
@@ -5161,7 +5350,11 @@ int main(int argc, char** argv) {
                     addstr(&ldflags, "-non_shared");
                     non_shared_emitted = TRUE;
                 }
+#ifdef IDO_71
             } else if (call_shared || make_edison_shlib) {
+#else
+            } else if (call_shared) {
+#endif
                 if (transitive_link) {
                     addstr(&ldflags, "-transitive_link");
                 } else if (full_transitive_link) {
@@ -5197,13 +5390,35 @@ int main(int argc, char** argv) {
                     addstr(&execlist, "-EL");
                 }
             }
+#ifndef IDO_71
+            if (strcmp("/", comp_target_root) != 0) {
+                if (!Lflag) {
+                    if (compiler == COMPILER_1 && c_compiler_choice == COMP_CHOICE_3) {
+                        addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/DCC", currcomp, NULL));
+                    }
+                    if (non_shared) {
+                        addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/nonshared/", currcomp, NULL));
+                    } else {
+                        addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, NULL));
+                    }
+                }
+            } else {
+                if (!Lflag) {
+                    if (compiler == COMPILER_1 && c_compiler_choice == COMP_CHOICE_3) {
+                        addstr(&execlist, mkstr("-L", runlib, "usr/lib/DCC", currcomp, NULL));
+                    }
+                }
+            }
+#endif
             if (make_edison_shlib) {
                 addstr(&execlist, "-shared");
             }
+#ifdef IDO_71
             if ((compiler == COMPILER_1) &&
                 ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
                 add_cxx_symbol_options();
             }
+#endif
             if (irix4) {
                 addstr(&execlist, mkstr("-L", NULL));
                 if (non_shared) {
@@ -5221,14 +5436,22 @@ int main(int argc, char** argv) {
                     addstr(&execlist, mkstr("-SYSTYPE_SVR4", NULL, NULL));
                 }
                 addstr(&execlist, mkstr("-_SYSTYPE_SVR4", NULL, NULL));
+#ifdef IDO_71
                 if (call_shared || make_edison_shlib) {
+#else
+                if (call_shared) {
+#endif
                     addstr(&execlist, "-require_dynamic_link");
                     addstr(&execlist, "_rld_new_interface");
                     if (ignore_unresolved_flag) {
                         addstr(&execlist, "-ignore_unresolved");
                     } else if (no_unresolved_flag) {
                         addstr(&execlist, "-no_unresolved");
+#ifdef IDO_71
                     } else if (default_svr4 || make_edison_shlib) {
+#else
+                    } else if (default_svr4) {
+#endif
                         addstr(&execlist, "-ignore_unresolved");
                     } else {
                         addstr(&execlist, "-no_unresolved");
@@ -5253,7 +5476,11 @@ int main(int argc, char** argv) {
             }
             addstr(&execlist, Gnum);
             addlist(&execlist, &ldflags);
+#ifdef IDO_71
             addlist(&execlist, &nldflags);
+#endif
+
+#ifdef IDO_71
             if (mips2flag && (sp148 == 0)) {
                 if (strcmp("/", comp_target_root) != 0) {
                     if (non_shared) {
@@ -5304,15 +5531,37 @@ int main(int argc, char** argv) {
                     }
                 }
             }
+#else
+            if (mips2flag && (sp148 == 0)) {
+                if (strcmp("/", comp_target_root) != 0) {
+                    if (non_shared) {
+                        addstr(&execlist,
+                               mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, "mips2/nonshared", NULL));
+                    } else {
+                        addstr(&execlist, mkstr("-L", comp_target_root, runlib, "usr/lib/", currcomp, "mips2", NULL));
+                    }
+                } else {
+                    if (non_shared) {
+                        addstr(&execlist, mkstr("-L", runlib, "usr/lib/", currcomp, "mips2/nonshared", NULL));
+                    } else {
+                        addstr(&execlist, mkstr("-L", runlib, "usr/lib/", currcomp, "mips2", NULL));
+                    }
+                }
+            }
+#endif
             if (make_edison_shlib) {
                 if ((compiler == COMPILER_1) &&
                     ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
+#ifndef IDO_71
+                    add_cxx_symbol_options();
+#endif
                     addstr(&execlist, cxx_init);
                 }
                 if ((compiler == COMPILER_1) && (c_compiler_choice == C_COMPILER_CHOICE_3)) {
                     addstr(&execlist, delta_init);
                 }
                 addlist(&execlist, &objfiles);
+#ifdef IDO_71
                 if (xpg_flag) {
                     addlist(&execlist, &dashlfiles);
                 }
@@ -5338,27 +5587,51 @@ int main(int argc, char** argv) {
                     }
                     addstr(&execlist, "-lc");
                 }
+#else
+                if ((compiler == COMPILER_1) &&
+                    ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
+                    addstr(&execlist, "-lC");
+                }
+
+                addstr(&execlist, "-lc");
+#endif
             } else {
                 addstr(&execlist, "-nocount");
                 addstr(&execlist, crtx);
                 if ((compiler == COMPILER_1) &&
                     ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
+#ifndef IDO_71
+                    add_cxx_symbol_options();
+#endif
                     addstr(&execlist, cxx_init);
                 }
                 if ((compiler == COMPILER_1) && (c_compiler_choice == C_COMPILER_CHOICE_3)) {
                     addstr(&execlist, delta_init);
                 }
+#ifndef IDO_71
+                if (pflag) {
+                    addstr(&execlist, libprof);
+                }
+#endif
                 addstr(&execlist, "-count");
                 addlist(&execlist, &objfiles);
+#ifdef IDO_71
                 if (xpg_flag) {
                     addlist(&execlist, &dashlfiles);
                 }
+#endif
                 addlist(&execlist, &ldZflags);
+#ifdef IDO_71
                 if ((ansichoice == ANSICHOICE_KR) && (compiler == COMPILER_1) && !irix4) {
+#else
+                if ((ansichoice == ANSICHOICE_KR) && (compiler == COMPILER_1)) {
+#endif
                     addstr(&execlist, "-cckr");
                 }
                 addstr(&execlist, "-nocount");
+#ifdef IDO_71
                 if (!nodeflib) {
+#endif
                     if ((compiler == COMPILER_2) || haspascal) {
                         addspacedstr(&execlist, libp);
                         addspacedstr(&execlist, libxmalloc);
@@ -5400,9 +5673,12 @@ int main(int argc, char** argv) {
                         (compiler == COMPILER_5) || (compiler == COMPILER_6)) {
                         addspacedstr(&execlist, libm);
                     }
-                    if (pgflag != 0) {
+#ifdef IDO_71
+                    if (pgflag) {
                         addspacedstr(&execlist, libgprof);
-                    } else if (pflag != 0) {
+                    } else
+#endif
+                        if (pflag) {
                         addspacedstr(&execlist, libprof);
                     }
                     if (!sixty4bitflag) {
@@ -5423,11 +5699,13 @@ int main(int argc, char** argv) {
                     if (compiler == COMPILER_3) {
                         if (D_1000C130 == 2) {
                             addstr(&execlist, "-lc_s");
+#ifdef IDO_71
                             if (xpg_flag) {
                                 addstr(&execlist, "-dont_warn_unused");
                                 addstr(&execlist, "-lgen");
                                 addstr(&execlist, "-warn_unused");
                             }
+#endif
                             addstr(&execlist, "-lc");
                         } else {
                             if (irix4 && (B_1000ED74 == 0)) {
@@ -5438,11 +5716,13 @@ int main(int argc, char** argv) {
                             } else if (B_1000ED30 != 0) {
                                 addstr(&execlist, "-lc_s");
                             }
+#ifdef IDO_71
                             if (xpg_flag) {
                                 addstr(&execlist, "-dont_warn_unused");
                                 addstr(&execlist, "-lgen");
                                 addstr(&execlist, "-warn_unused");
                             }
+#endif
                             addstr(&execlist, "-lc");
                         }
                     } else {
@@ -5451,6 +5731,7 @@ int main(int argc, char** argv) {
                         }
                         if ((compiler == COMPILER_1) && ((c_compiler_choice == C_COMPILER_CHOICE_2) ||
                                                          (c_compiler_choice == C_COMPILER_CHOICE_3))) {
+#ifdef IDO_71
                             spD0 = !D_1000BF90 && (strcmp(LD, "old_ld") != 0);
                             if (spD0) {
                                 addstr(&execlist, "-dont_warn_unused");
@@ -5458,24 +5739,31 @@ int main(int argc, char** argv) {
                             if (exception_handling) {
                                 addstr(&execlist, "-lCsup");
                             }
+#endif
                             addstr(&execlist, "-lC");
+#ifdef IDO_71
                             if (spD0) {
                                 addstr(&execlist, "-warn_unused");
                             }
+#endif
                         }
                         if (B_1000ED2C != 0) {
                             addstr(&execlist, "-lc_s");
                         } else if (B_1000ED30 != 0) {
                             addstr(&execlist, "-lc_s");
                         }
+#ifdef IDO_71
                         if (xpg_flag) {
                             addstr(&execlist, "-dont_warn_unused");
                             addstr(&execlist, "-lgen");
                             addstr(&execlist, "-warn_unused");
                         }
+#endif
                         addstr(&execlist, "-lc");
                     }
+#ifdef IDO_71
                 }
+#endif
                 if (crtn_required) {
                     addstr(&execlist, crtn);
                 }
@@ -5488,6 +5776,7 @@ int main(int argc, char** argv) {
             if (run(ld, execlist.entries, NULL, NULL, tempstr[32]) != 0) {
                 runerror++;
                 if (!Kflag) {
+#ifdef IDO_71
                     if ((strcmp(LD, "old_ld") == 0) ||
                         ((compiler == COMPILER_1) &&
                          ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3)))) {
@@ -5497,6 +5786,13 @@ int main(int argc, char** argv) {
                             unlink("a.out");
                         }
                     }
+#else
+                    if (outfile != NULL) {
+                        unlink(outfile);
+                    } else {
+                        unlink("a.out");
+                    }
+#endif
                     if (tmp_uldobj != NULL) {
                         unlink(tmp_uldobj);
                     }
@@ -5519,9 +5815,11 @@ int main(int argc, char** argv) {
             ((c_compiler_choice == C_COMPILER_CHOICE_2) || (c_compiler_choice == C_COMPILER_CHOICE_3))) {
             execlist.length = 0;
             addstr(&execlist, patch);
+#ifdef IDO_71
             if (vflag) {
                 addstr(&execlist, "-d");
             }
+#endif
             if (outfile != NULL) {
                 addstr(&execlist, outfile);
             } else {
@@ -5531,7 +5829,7 @@ int main(int argc, char** argv) {
                 runerror++;
             }
         }
-
+#ifdef IDO_71
     phase_strip:
         if ((runerror == 0) && do_strip) {
             execlist.length = 0;
@@ -5545,7 +5843,7 @@ int main(int argc, char** argv) {
                 runerror++;
             }
         }
-
+#endif
     phase_cord:
         {
             if (cordflag && (runerror == 0)) {
@@ -5783,12 +6081,20 @@ void parse_command(int argc, char** argv) {
                         break;
                     }
                     if (strcmp(argv[var_s0], "-64bit") == 0) {
+#ifdef IDO_71
                         error(ERRORCAT_WARNING, NULL, 0, NULL, 0,
                               "-64bit option is not yet implemented for ucode compilers, ignore\n");
+#else
+                        error(ERRORCAT_WARNING, NULL, 0, NULL, 0, "-64bit option is not yet implemented, ignore\n");
+#endif
                         sixty4bit_spec = TRUE;
                         if (swopcodeflag) {
+#ifdef IDO_71
                             error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                                   "-64bit can not be used with -swopcode for ucode compilers\n");
+#else
+                            error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-64bit can not be used with -swopcode\n");
+#endif
                             exit(2);
                         }
                         break;
@@ -5968,15 +6274,23 @@ void parse_command(int argc, char** argv) {
                     if ((argv[var_s0][3] == '\0') && ((argv[var_s0][2] == 'B') || (argv[var_s0][2] == 'L'))) {
                         if (argv[var_s0][2] == 'B') {
                             if (Bflag && (targetsex != BIGENDIAN)) {
+#ifdef IDO_71
                                 error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                                       "-EB or -EL must precede any -B flags for ucode compilers\n");
+#else
+                                error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-EB or -EL must precede any -B flags\n");
+#endif
                                 exit(2);
                             }
                             targetsex = BIGENDIAN;
                         } else {
                             if (Bflag && (targetsex != LITTLEENDIAN)) {
+#ifdef IDO_71
                                 error(ERRORCAT_ERROR, NULL, 0, NULL, 0,
                                       "-EB or -EL must precede any -B flags for ucode compilers\n");
+#else
+                                error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "-EB or -EL must precede any -B flags\n");
+#endif
                                 exit(2);
                             }
                             targetsex = LITTLEENDIAN;
@@ -7293,11 +7607,11 @@ void parse_command(int argc, char** argv) {
 
                 case 'f': /* switch 1 */
                           // Accounts for a misspelling?
-                    if (
+                    if ((strcmp(argv[var_s0], "-full_transtive_link") == 0)
 #ifdef IDO_71
-                        (strcmp(argv[var_s0], "-full_transtive_link") == 0) ||
+                        || (strcmp(argv[var_s0], "-full_transitive_link") == 0)
 #endif
-                        (strcmp(argv[var_s0], "-full_transitive_link") == 0)) {
+                    ) {
                         full_transitive_link = TRUE;
                         transitive_link = FALSE;
                         no_transitive_link = FALSE;
@@ -8432,17 +8746,18 @@ void parse_command(int argc, char** argv) {
                         vflag = TRUE;
                         break;
                     }
+#ifdef IDO_71
                     if (strcmp(argv[var_s0], "-showt") == 0) {
                         time_flag = TRUE;
                         break;
                     }
-#ifdef IDO_71
+#endif
                     if (strcmp(argv[var_s0], "-show0") == 0) {
                         vflag = TRUE;
                         execute_flag = FALSE;
                         break;
                     }
-#endif
+
                     if (strcmp(argv[var_s0], "-showm") == 0) {
                         memory_flag++;
                         break;
@@ -9239,7 +9554,11 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
     }
 
     if (arg0 == NULL) {
+#ifdef IDO_71
         var_s1 = "hpfekjusmvodqcablyzrP1EXCOnMFISUtKYwx";
+#else
+        var_s1 = "hpfekjusmvodqcablyzrP1EXCOnMFISUtKYw";
+#endif
         allBstring = arg2;
     } else {
         var_s1 = arg0;
@@ -9328,12 +9647,21 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                             mpc = mkstr(arg1, "mpc", arg2, NULL);
                         }
                         ccom = mkstr(arg1, (ansichoice != ANSICHOICE_KR) ? "accom" : "ccom", arg2, NULL);
+#ifdef IDO_71
                         cfe = mkstr(
                             arg1,
                             (((c_compiler_choice != C_COMPILER_CHOICE_0) || ((compiler == COMPILER_3) && D_1000BF74))
                                  ? (exception_handling ? "edgcpfe.eh" : "edgcpfe")
                                  : "cfe"),
                             arg2, NULL);
+#else
+                        cfe = mkstr(
+                            arg1,
+                            (((c_compiler_choice != C_COMPILER_CHOICE_0) || ((compiler == COMPILER_3) && D_1000BF74))
+                                 ? (alternate_fe ? "edgcpfe.alt" : "edgcpfe")
+                                 : "cfe"),
+                            arg2, NULL);
+#endif
                         upas = mkstr(arg1, "upas", arg2, NULL);
                         fcom = mkstr(arg1, "fcom", arg2, NULL);
                         upl1 = mkstr(arg1, "pl1fe", arg2, NULL);
@@ -9346,19 +9674,37 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                                      (ansichoice != ANSICHOICE_KR) ? "accom" : "ccom", arg2, NULL);
                         if (((compiler == COMPILER_1) && (c_compiler_choice != C_COMPILER_CHOICE_0)) ||
                             ((compiler == COMPILER_3) && D_1000BF74)) {
+#ifdef IDO_71
                             cfe = mkstr(comp_host_root, "usr/lib/DCC/", currcomp,
                                         (((c_compiler_choice != C_COMPILER_CHOICE_0) ||
                                           ((compiler == COMPILER_3) && D_1000BF74))
                                              ? (exception_handling ? "edgcpfe.eh" : "edgcpfe")
                                              : "cfe"),
                                         arg2, NULL);
+#else
+                            cfe = mkstr(comp_host_root, "usr/lib/DCC/", currcomp,
+                                        (((c_compiler_choice != C_COMPILER_CHOICE_0) ||
+                                          ((compiler == COMPILER_3) && D_1000BF74))
+                                             ? (alternate_fe ? "edgcpfe.alt" : "edgcpfe")
+                                             : "cfe"),
+                                        arg2, NULL);
+#endif
                         } else {
+#ifdef IDO_71
                             cfe = mkstr(comp_host_root, "usr/lib/", currcomp,
                                         (((c_compiler_choice != C_COMPILER_CHOICE_0) ||
                                           ((compiler == COMPILER_3) && D_1000BF74))
                                              ? (exception_handling ? "edgcpfe.eh" : "edgcpfe")
                                              : "cfe"),
                                         arg2, NULL);
+#else
+                            cfe = mkstr(comp_host_root, "usr/lib/", currcomp,
+                                        (((c_compiler_choice != C_COMPILER_CHOICE_0) ||
+                                          ((compiler == COMPILER_3) && D_1000BF74))
+                                             ? (alternate_fe ? "edgcpfe.alt" : "edgcpfe")
+                                             : "cfe"),
+                                        arg2, NULL);
+#endif
                         }
                         upas = mkstr(comp_host_root, "usr/lib/", currcomp, "upas", arg2, NULL);
                         fcom = mkstr(comp_host_root, "usr/lib/", currcomp, "fcom", arg2, NULL);
@@ -9547,7 +9893,11 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                         free(filter);
                     }
                     if (arg1 != NULL) {
+#ifdef IDO_71
                         ld = mkstr(arg1, LD, arg2, NULL);
+#else
+                        ld = mkstr(arg1, "ld", arg2, NULL);
+#endif
                         patch = mkstr(arg1, "c++patch", arg2, NULL);
                         filter = mkstr(arg1, "c++filt", arg2, NULL);
                     } else {
@@ -9555,11 +9905,23 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                             ((c_compiler_choice == C_COMPILER_CHOICE_2) ||
                              (c_compiler_choice == C_COMPILER_CHOICE_3)) &&
                             D_1000BF90) {
+#ifdef IDO_71
                             ld = mkstr(comp_host_root, "usr/lib/DCC/", currcomp, LD, arg2, NULL);
+#else
+                            ld = mkstr(comp_host_root, "usr/lib/DCC/", currcomp, "ld", arg2, NULL);
+#endif
                         } else if (irix4) {
+#ifdef IDO_71
                             ld = mkstr(comp_host_root, "usr/bin/", currcomp, LD, arg2, NULL);
+#else
+                            ld = mkstr(comp_host_root, "usr/bin/", currcomp, "ld", arg2, NULL);
+#endif
                         } else {
+#ifdef IDO_71
                             ld = mkstr(comp_host_root, "usr/lib/", currcomp, LD, arg2, NULL);
+#else
+                            ld = mkstr(comp_host_root, "usr/lib/", currcomp, "ld", arg2, NULL);
+#endif
                         }
                         patch = mkstr(comp_host_root, "usr/lib/DCC/", currcomp, "c++patch", arg2, NULL);
                         filter = mkstr(comp_host_root, "usr/lib/DCC/", currcomp, "c++filt", arg2, NULL);
@@ -9581,7 +9943,7 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                         utob = mkstr(comp_host_root, "usr/lib/", currcomp, "utob", arg2, NULL);
                     }
                     break;
-
+#ifdef IDO_71
                 case 'x':
                     if (strip != NULL) {
                         free(strip);
@@ -9592,7 +9954,7 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                         strip = mkstr(comp_host_root, "usr/bin/", currcomp, "strip", arg2, NULL);
                     }
                     break;
-
+#endif
                 case 'y':
                     if (ftoc != NULL) {
                         free(ftoc);
@@ -9619,12 +9981,20 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                     if (arg1 != NULL) {
                         if (pflag != 0) {
                             crtx = mkstr(arg1, MCRTX, arg2, NULL);
+#ifdef IDO_71
                             cxx_init = mkstr(arg1, exception_handling ? "c++init_eh.o" : "c++init.o", arg2, NULL);
+#else
+                            cxx_init = mkstr(arg1, "c++init.o", arg2, NULL);
+#endif
                             delta_init = mkstr(arg1, "delta_init.o", arg2, NULL);
                             crtn = mkstr(arg1, "crtn.o", arg2, NULL);
                         } else {
                             crtx = mkstr(arg1, CRTX, arg2, NULL);
+#ifdef IDO_71
                             cxx_init = mkstr(arg1, exception_handling ? "c++init_eh.o" : "c++init.o", arg2, NULL);
+#else
+                            cxx_init = mkstr(arg1, "c++init.o", arg2, NULL);
+#endif
                             delta_init = mkstr(arg1, "delta_init.o", arg2, NULL);
                             crtn = mkstr(arg1, "crtn.o", arg2, NULL);
                         }
@@ -9632,43 +10002,67 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                         if (abi_flag != 0) {
                             crtx = func_0042FD7C(mkstr(MCRTX, arg2, NULL), dirs_for_abi_crtn.entries);
                             crtn = func_0042FD7C(mkstr("crtn.o", arg2, NULL), dirs_for_abi_crtn.entries);
+#ifdef IDO_71
                             cxx_init =
                                 func_0042FD7C(mkstr(exception_handling ? "c++init_eh.o" : "c++init.o", arg2, NULL),
                                               dirs_for_abi_crtn.entries);
+#else
+                            cxx_init = func_0042FD7C(mkstr("c++init.o", arg2, NULL), dirs_for_abi_crtn.entries);
+#endif
                             delta_init = func_0042FD7C(mkstr("delta_init.o", arg2, NULL), dirs_for_abi_crtn.entries);
                         } else if (non_shared) {
                             crtx = func_0042FD7C(mkstr(MCRTX, arg2, NULL), dirs_for_nonshared_crtn.entries);
                             crtn = func_0042FD7C(mkstr("crtn.o", arg2, NULL), dirs_for_nonshared_crtn.entries);
+#ifdef IDO_71
                             cxx_init =
                                 func_0042FD7C(mkstr(exception_handling ? "c++init_eh.o" : "c++init.o", arg2, NULL),
                                               dirs_for_nonshared_crtn.entries);
+#else
+                            cxx_init = func_0042FD7C(mkstr("c++init.o", arg2, NULL), dirs_for_nonshared_crtn.entries);
+#endif
                             delta_init =
                                 func_0042FD7C(mkstr("delta_init.o", arg2, NULL), dirs_for_nonshared_crtn.entries);
                         } else {
                             crtx = func_0042FD7C(mkstr(MCRTX, arg2, NULL), dirs_for_crtn.entries);
                             crtn = func_0042FD7C(mkstr("crtn.o", arg2, NULL), dirs_for_crtn.entries);
+#ifdef IDO_71
                             cxx_init =
                                 func_0042FD7C(mkstr(exception_handling ? "c++init_eh.o" : "c++init.o", arg2, NULL),
                                               dirs_for_crtn.entries);
+#else
+                            cxx_init = func_0042FD7C(mkstr("c++init.o", arg2, NULL), dirs_for_crtn.entries);
+#endif
                             delta_init = func_0042FD7C(mkstr("delta_init.o", arg2, NULL), dirs_for_crtn.entries);
                         }
                     } else if (abi_flag != 0) {
                         crtx = func_0042FD7C(CRTX, dirs_for_abi_crtn.entries);
                         crtn = func_0042FD7C("crtn.o", dirs_for_abi_crtn.entries);
+#ifdef IDO_71
                         cxx_init =
                             func_0042FD7C(exception_handling ? "c++init_eh.o" : "c++init.o", dirs_for_abi_crtn.entries);
+#else
+                        cxx_init = func_0042FD7C("c++init.o", dirs_for_abi_crtn.entries);
+#endif
                         delta_init = func_0042FD7C("delta_init.o", dirs_for_abi_crtn.entries);
                     } else if (non_shared) {
                         crtx = func_0042FD7C(CRTX, dirs_for_nonshared_crtn.entries);
                         crtn = func_0042FD7C("crtn.o", dirs_for_nonshared_crtn.entries);
+#ifdef IDO_71
                         cxx_init = func_0042FD7C(exception_handling ? "c++init_eh.o" : "c++init.o",
                                                  dirs_for_nonshared_crtn.entries);
+#else
+                        cxx_init = func_0042FD7C("c++init.o", dirs_for_nonshared_crtn.entries);
+#endif
                         delta_init = func_0042FD7C("delta_init.o", dirs_for_nonshared_crtn.entries);
                     } else {
                         crtx = func_0042FD7C(CRTX, dirs_for_crtn.entries);
                         crtn = func_0042FD7C("crtn.o", dirs_for_crtn.entries);
+#ifdef IDO_71
                         cxx_init =
                             func_0042FD7C(exception_handling ? "c++init_eh.o" : "c++init.o", dirs_for_crtn.entries);
+#else
+                        cxx_init = func_0042FD7C("c++init.o", dirs_for_crtn.entries);
+#endif
                         delta_init = func_0042FD7C("delta_init.o", dirs_for_crtn.entries);
                     }
                     break;
@@ -9801,17 +10195,25 @@ void relocate_passes(const char* arg0, const char* arg1, const char* arg2) {
                         if (arg1 != NULL) {
                             if ((arg2 != NULL) && (*arg2 != 0)) {
                                 libprof = mkstr("-L", arg1, " -B", arg2, LibProf1, NULL);
+#ifdef IDO_71
                                 libgprof = mkstr("-L", arg1, " -B", arg2, LibGProf1, NULL);
+#endif
                             } else {
                                 libprof = mkstr("-L", arg1, LibProf1, NULL);
+#ifdef IDO_71
                                 libgprof = mkstr("-L", arg1, LibGProf1, NULL);
+#endif
                             }
                         } else if (non_shared) {
                             libprof = func_0042FD7C("libprof.a", dirs_for_nonshared_crtn.entries);
+#ifdef IDO_71
                             libgprof = func_0042FD7C("libgprof.a", dirs_for_nonshared_crtn.entries);
+#endif
                         } else {
                             libprof = func_0042FD7C("libprof.a", dirs_for_crtn.entries);
+#ifdef IDO_71
                             libgprof = func_0042FD7C("libgprof.a", dirs_for_crtn.entries);
+#endif
                         }
                     }
                     break;
@@ -10088,7 +10490,9 @@ void compose_reg_libs(const char* arg0) {
                 break;
             case 'n':
                 LibProf1 = mkstr("libprof", ".a", NULL);
+#ifdef IDO_71
                 LibGProf1 = mkstr("libgprof", ".a", NULL);
+#endif
                 break;
             case 'X':
                 LibXmalloc = mkstr("libxmalloc", ".a", NULL);
@@ -10114,7 +10518,7 @@ void compose_reg_libs(const char* arg0) {
 char* mkstr(va_alist)
     // clang-format off
 va_dcl // K&R syntax
-// clang-format on
+           // clang-format on
 {
     register char* ret;
     register const char* arg;
@@ -10129,7 +10533,11 @@ va_dcl // K&R syntax
 
     ret = malloc(len);
     if (ret == NULL) {
-        error(ERRORCAT_ERROR, NULL, 0, "mkstr ()", 0x38BC, "out of memory\n");
+#ifdef IDO_71
+        error(ERRORCAT_ERROR, NULL, 0, "mkstr ()", 14524, "out of memory\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, "mkstr ()", 14103, "out of memory\n");
+#endif
         if (errno < sys_nerr) {
             error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
         }
@@ -10155,7 +10563,11 @@ va_dcl // K&R syntax
 // Initialise a specified list with capacity LIST_INITIAL_CAPACITY and length 0.
 void mklist(list* arg0) {
     if ((arg0->entries = malloc(LIST_INITIAL_CAPACITY * sizeof(char*))) == NULL) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, "mklist ()", 14561, "out of memory\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, "mklist ()", 14140, "out of memory\n");
+#endif
         if (errno < sys_nerr) {
             error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
         }
@@ -10176,7 +10588,11 @@ void addstr(arg0, str)
 {
     if ((arg0->length + 1) >= arg0->capacity) {
         if ((arg0->entries = realloc(arg0->entries, (arg0->capacity + LIST_CAPACITY_INCR) * sizeof(char*))) == 0) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, "addstr()", 14595, "out of memory\n");
+#else
+            error(ERRORCAT_ERROR, NULL, 0, "addstr()", 14174, "out of memory\n");
+#endif
             if (errno < sys_nerr) {
                 error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
             }
@@ -10207,7 +10623,11 @@ void addspacedstr(list* arg0, char* str) {
         if ((arg0->length + 1) >= arg0->capacity) {
             if ((arg0->entries = realloc(arg0->entries, (arg0->capacity + LIST_CAPACITY_INCR) * sizeof(char*))) ==
                 NULL) {
+#ifdef IDO_71
                 error(ERRORCAT_ERROR, NULL, 0, "addspacedstr()", 14639, "out of memory\n");
+#else
+                error(ERRORCAT_ERROR, NULL, 0, "addspacedstr()", 14218, "out of memory\n");
+#endif
                 if (errno < sys_nerr) {
                     error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
                 }
@@ -10233,8 +10653,12 @@ char* newstr(const char* src) {
     if (dest != NULL) {
         strcpy(dest, src);
     } else {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "newstr: unable to malloc for string %s\n", src);
         exit(2);
+#else
+        error("newstr: unable to malloc for string %s\n", src);
+#endif
     }
     return dest;
 }
@@ -10250,7 +10674,11 @@ int save_place(list* arg0) {
 
     if ((arg0->length + 1) >= arg0->capacity) {
         if ((arg0->entries = realloc(arg0->entries, (arg0->capacity + LIST_CAPACITY_INCR) * sizeof(char*))) == NULL) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, "save_place()", 14695, "out of memory\n");
+#else
+            error(ERRORCAT_ERROR, NULL, 0, "save_place()", 14271, "out of memory\n");
+#endif
 
             if (errno < sys_nerr) {
                 error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
@@ -10274,7 +10702,11 @@ int save_place(list* arg0) {
  */
 void set_place(list* arg0, char* str, int place) {
     if ((place < 0) || (place >= arg0->length)) {
+#ifdef IDO_71
         error(ERRORCAT_INTERNAL, NULL, 0, "set_place ()", 14726, "place out of range");
+#else
+        error(ERRORCAT_INTERNAL, NULL, 0, "set_place ()", 14302, "place out of range");
+#endif
         exit(1);
     }
     arg0->entries[place] = str;
@@ -10287,7 +10719,11 @@ void addlist(list* arg0, list* arg1) {
     if ((arg0->length + arg1->length + 1) >= arg0->capacity) {
         if ((arg0->entries = realloc(arg0->entries,
                                      (arg0->capacity + arg1->capacity + LIST_CAPACITY_INCR) * sizeof(char*))) == NULL) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, "addlist ()", 14756, "out of memory\n");
+#else
+            error(ERRORCAT_ERROR, NULL, 0, "addlist ()", 14332, "out of memory\n");
+#endif
             if (errno < sys_nerr) {
                 error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
             }
@@ -10319,7 +10755,11 @@ void adduldlist(list* arg0, list* arg1, list* arg2) {
         if ((arg0->entries =
                  realloc(arg0->entries, (arg0->capacity + arg1->capacity + arg2->capacity + LIST_CAPACITY_INCR) *
                                             sizeof(char*))) == NULL) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, "addlist ()", 14795, "out of memory\n");
+#else
+            error(ERRORCAT_ERROR, NULL, 0, "addlist ()", 14371, "out of memory\n");
+#endif
             if (errno < sys_nerr) {
                 error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
             }
@@ -10468,7 +10908,11 @@ char* mksuf(const char* path, char value) {
         }
 
         if (new_suf == NULL) {
+#ifdef IDO_71
             error(ERRORCAT_INTERNAL, NULL, 0, "mksuf ()", 14938, "passed an unknown suffix value: %s\n", value);
+#else
+            error(ERRORCAT_INTERNAL, NULL, 0, "mksuf ()", 14514, "passed an unknown suffix value: %s\n", value);
+#endif
             exit(4);
         }
         new_suf_length = strlen(new_suf);
@@ -10509,7 +10953,11 @@ char* mksuf(const char* path, char value) {
 
         // If no extension, error out
         if (k == 0) {
+#ifdef IDO_71
             error(ERRORCAT_ERROR, NULL, 0, "mksuf ()", 14977, "Bad file name, no suffix: %s\n", path);
+#else
+            error(ERRORCAT_ERROR, NULL, 0, "mksuf ()", 14553, "Bad file name, no suffix: %s\n", path);
+#endif
             exit(4);
         }
 
@@ -10540,7 +10988,11 @@ char* savestr(const char* src, size_t extra_length) {
     char* dest = malloc(strlen(src) + extra_length + 1);
 
     if (dest == NULL) {
+#ifdef IDO_71
         error(ERRORCAT_ERROR, NULL, 0, "savestr ()", 15014, "out of memory\n");
+#else
+        error(ERRORCAT_ERROR, NULL, 0, "savestr ()", 14590, "out of memory\n");
+#endif
         if (errno < sys_nerr) {
             error(ERRORCAT_ERRNO, NULL, 0, NULL, 0, "%s\n", GET_ERRNO_STR(errno));
         }
@@ -10634,9 +11086,13 @@ int run(char* arg0, char* const arg1[], char* arg2, char* arg3, char* arg4) {
         }
         fprintf(stderr, "\n");
     }
+#ifdef IDO_71
     if (time_flag) {
         settimes();
     }
+#else
+    settimes();
+#endif
     if (!execute_flag) {
         return 0;
     }
@@ -10673,7 +11129,11 @@ int run(char* arg0, char* const arg1[], char* arg2, char* arg3, char* arg4) {
         }
 
         if (arg3 != NULL) {
+#ifdef IDO_71
             sp90 = creat(arg3, S_IRWXU | S_IRWXG | S_IRWXO); // 0777
+#else
+            sp90 = creat(arg3, 0666);
+#endif
             if (sp90 == -1) {
                 error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't create output file: %s\n", arg3);
                 if (errno < sys_nerr) {
@@ -10686,7 +11146,11 @@ int run(char* arg0, char* const arg1[], char* arg2, char* arg3, char* arg4) {
         }
 
         if (arg4 != NULL) {
+#ifdef IDO_71
             sp8C = creat(arg4, S_IRWXU | S_IRWXG | S_IRWXO); // 0777
+#else
+            sp8C = creat(arg4, 0666); // 0666, no x bit
+#endif
             if (sp8C == -1) {
                 error(ERRORCAT_ERROR, NULL, 0, NULL, 0, "can't create error file: %s\n", arg4);
                 if (errno < sys_nerr) {
@@ -10762,9 +11226,15 @@ int run(char* arg0, char* const arg1[], char* arg2, char* arg3, char* arg4) {
         sigset(SIGTERM, sp88);
 #endif
 
+#ifdef IDO_71
         if (time_flag) {
             dotime(arg0);
         }
+#else
+        if (vflag) {
+            dotime();
+        }
+#endif
 
         if (memory_flag != 0) {
             print_mem(arg0, sp7C);
@@ -11066,7 +11536,11 @@ void whats(void) {
     } else {
         printf("%s  (%s)\n", progname, "cc");
     }
+#ifdef IDO_71
     printf("\tMips Computer Systems %d.%d\n", 7, 10);
+#else
+    printf("\tMips Computer Systems %d.%d\n", 3, 19);
+#endif
 }
 
 int time0;
@@ -11077,10 +11551,16 @@ void settimes() {
 }
 
 #define CLOCK_TICKS 100
-
+#ifdef IDO_71
 void dotime(const char* programName) {
+#else
+void dotime(void) {
+#endif
     clock_t time1; // sp6C;
     clock_t clockTimeDiff;
+#ifndef IDO_71
+    int pad;
+#endif
     double milis;   // sp60
     double seconds; // sp58
     struct tms tm1; // sp48;
@@ -11089,9 +11569,15 @@ void dotime(const char* programName) {
     milis = (double)(tm1.tms_utime + tm1.tms_cutime - tm0.tms_utime - tm0.tms_cutime) / CLOCK_TICKS;
     seconds = (double)(tm1.tms_stime + tm1.tms_cstime - tm0.tms_stime - tm0.tms_cstime) / CLOCK_TICKS;
     clockTimeDiff = time1 - time0;
+#ifdef IDO_71
     fprintf(stderr, "%s phase time: %.2fu %.2fs %u:%04.1f %.0f%%\n", programName, milis, seconds,
             clockTimeDiff / (60 * CLOCK_TICKS), (double)(clockTimeDiff % (60 * CLOCK_TICKS)) / CLOCK_TICKS,
             ((milis + seconds) / ((double)clockTimeDiff / CLOCK_TICKS)) * 100.0);
+#else
+    fprintf(stderr, "%.2fu %.2fs %u:%04.1f %.0f%%\n", milis, seconds, clockTimeDiff / (60 * CLOCK_TICKS),
+            (double)(clockTimeDiff % (60 * CLOCK_TICKS)) / CLOCK_TICKS,
+            ((milis + seconds) / ((double)clockTimeDiff / CLOCK_TICKS)) * 100.0);
+#endif
 }
 
 // Search for a lib in directories (?)
@@ -11152,7 +11638,11 @@ int regular_not_writeable(const char* arg0) {
     if (regular_file(arg0) != 1) {
         return 0;
     }
-    sp24 = open(arg0, 2, 0777);
+#ifdef IDO_71
+    sp24 = open(arg0, O_RDWR, 0777);
+#else
+    sp24 = open(arg0, O_RDWR, 0666);
+#endif
     if (sp24 >= 0) {
         close(sp24);
         return 0;
@@ -11266,7 +11756,11 @@ prod_name[] = {
     { "ld", "/usr/lib/ld", "Development option" },
     { "cobfe", "/usr/lib/cobfe", "COBOL" },
     { "edgcpfe", "/usr/lib/DCC/edgcpfe", "Delta C++" },
+#ifdef IDO_71
     { "edgcpfe.alt", "/usr/lib/DCC/edgcpfe.alt", "C++" },
+#else
+    { "edgcpfe.alt", "/usr/lib/DCC/edgcpfe.alt", "Delta C++" },
+#endif
 };
 
 static const char* func_00430414(char* arg0, int arg1) {
@@ -11298,6 +11792,7 @@ static const char* func_00430414(char* arg0, int arg1) {
     return NULL;
 }
 
+#ifdef IDO_71
 /**
  * Whether to force using cfront over the built-in C++ compiler. Can be set by `USE_CFRONT` environment variable, or
  * various flags.
@@ -11343,13 +11838,16 @@ void exec_OCC(int argc, char** argv) {
     execv(spB8, argv);
     error(ERRORCAT_WARNING, NULL, 0, NULL, 0, "could not exec %s", spB8);
 }
+#endif
 
 int add_cxx_symbol_options(void) {
     addstr(&execlist, "-cxx");
+#ifdef IDO_71
     if (!D_1000BF90 && (strcmp(LD, "old_ld") != 0)) {
         addstr(&execlist, "-woff");
         addstr(&execlist, "134");
     }
+#endif
     return 0;
 }
 
@@ -11370,6 +11868,7 @@ void init_curr_dir(void) {
 
     if (D_1000C1D0 == NULL) {
         D_1000C1D0 = getcwd(NULL, 0x400);
+#ifdef IDO_71
         if (D_1000C1D0 == NULL) {
             D_1000C1D0 = getenv("PWD");
             if (D_1000C1D0 == NULL) {
@@ -11379,6 +11878,14 @@ void init_curr_dir(void) {
         if (strncmp(D_1000C1D0, "/tmp_mnt", 8) == 0) {
             D_1000C1D0 += 8;
         }
+#else
+        if (D_1000C1D0 == NULL) {
+            fprintf(stderr, "%s: ", D_1000C2F0);
+            perror("full_path");
+            cleanup();
+            exit(1);
+        }
+#endif
     }
 }
 
@@ -11448,7 +11955,11 @@ void record_static_fileset(const char* arg0) {
         exit(1);
     }
 
-    sp28D8 = open(D_1000C2E8, 0x102, 0777);
+#ifdef IDO_71
+    sp28D8 = open(D_1000C2E8, O_CREAT | O_RDWR, 0777);
+#else
+    sp28D8 = open(D_1000C2E8, O_CREAT | O_RDWR, 0666);
+#endif
     if (sp28D8 < 0) {
         error(ERRORCAT_ERROR, 0, 0, "record_static_fileset", 0, "could not open or create cvstatic fileset file %s\n",
               D_1000C2E8);
@@ -11550,7 +12061,9 @@ void add_prelinker_objects(list* arg0, list* arg1) {
     int i;
 
     for (i = 0; i < arg1->length; i++) {
+#ifdef IDO_71
         if ((arg1->entries[i][0] == '-') && (arg1->entries[i][1] != 'l') && (arg1->entries[i][1] != 'L')) {
+
             if (1) {} // FAKE
 
             if (strcmp(arg1->entries[i], "-nostdlib") == 0) {
@@ -11569,6 +12082,15 @@ void add_prelinker_objects(list* arg0, list* arg1) {
         } else {
             addstr(arg0, arg1->entries[i]);
         }
+#else
+        if (arg1->entries[i][0] == '-') {
+            if (strcmp(arg1->entries[i], "-B") == 0) {
+                i++;
+            }
+        } else {
+            addstr(arg0, arg1->entries[i]);
+        }
+#endif
     }
 }
 
@@ -11618,6 +12140,7 @@ size_t quote_shell_arg(const char* p, char* buf) {
     return len;
 }
 
+#ifdef IDO_71
 static void func_00431A3C(int argc, char** argv) {
     int i;
 
@@ -11706,6 +12229,54 @@ static void func_00431DD8(void) {
         sp24[0] = '\0';
     }
 }
+#endif
+
+#ifndef IDO_71
+void save_off_command_line(int argc, char** argv) {
+    int sp3C;
+    int sp38;
+    int sp34;
+    int i;
+    char* sp2C;
+    char* sp28;
+
+    sp3C = 0;
+    sp38 = 0;
+    sp34 = 0;
+
+    for (i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-o") == 0 && i < argc - 1) {
+            sp38 += quoted_length(argv[i], &sp34) + 1;
+            sp38 += quoted_length(argv[i + 1], &sp34) + 1;
+            i++;
+        } else {
+            sp3C += quoted_length(argv[i], &sp34) + 1;
+        }
+    }
+
+    B_1000A48C = sp2C = malloc(sp3C + 1);
+    if (sp38 != 0) {
+        B_1000A49C = malloc(sp38 + 1);
+    }
+
+    for (i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-o") == 0 && i < argc - 1) {
+            sp28 = B_1000A49C;
+            sp28 += quote_shell_arg(argv[i], sp28);
+            *sp28++ = ' ';
+            sp28 += quote_shell_arg(argv[i + 1], sp28);
+            *sp28++ = ' ';
+            *sp28 = '\0';
+            i++;
+        } else {
+            sp2C += quote_shell_arg(argv[i], sp2C);
+            *sp2C++ = ' ';
+        }
+    }
+
+    sp2C[-1] = '\0';
+}
+#endif
 
 // Search file for the first "----" and move position to the line after it
 void skip_old_ii_controls(FILE* arg0) {
@@ -11752,10 +12323,13 @@ char* make_ii_file_name(const char* arg0) {
     }
     return mkstr(dirname(arg0), "/ii_files/", sp2C, 0);
 }
-
+#ifdef IDO_71
 // TODO: name vars
 
 void update_instantiation_info_file(const char* arg0, const char* arg1) {
+#else
+void update_instantiation_info_file(const char* arg1) {
+#endif
     char* sp54 = make_ii_file_name(arg1);
     char* sp50 = mkstr(sp54, ".NEW", 0);
     FILE* sp4C = fopen(sp54, "r");
@@ -11775,7 +12349,14 @@ void update_instantiation_info_file(const char* arg0, const char* arg1) {
             exit(1);
         }
         skip_old_ii_controls(sp4C);
+#ifdef IDO_71
         func_00431B88(sp48, arg0, TRUE);
+#else
+        fprintf(sp48, "CMDLINE=%s %s%s%s\n", progname, (srcfiles.length == 1 && !cflag) ? "-c " : "",
+                (srcfiles.length == 1 && !cflag) || (B_1000A49C == NULL) ? "" : B_1000A49C, B_1000A48C);
+        fprintf(sp48, "PWD=%s\n", D_1000C1D0);
+        fprintf(sp48, "----\n");
+#endif
 
         while ((sp44 = getc_locked(sp4C)) != -1) {
             putc_locked(sp44, sp48);
@@ -11971,7 +12552,7 @@ static void print_mem(const char* arg0, int count) {
             fprintf(stderr, "\n");
         }
     }
-
+#ifdef IDO_71
     fprintf(stderr, "%s phase mem: %dT %dD %dB %dS %dt %dd %db %dm= %dK\n", arg0, text_size / 0x400, data_size / 0x400,
             brk_size / 0x400, stack_size / 0x400, so_text_size / 0x400, so_data_size / 0x400, so_brk_size / 0x400,
             mmap_size / 0x400,
@@ -11992,6 +12573,28 @@ static void print_mem(const char* arg0, int count) {
             (text_size + data_size + brk_size + stack_size + so_text_size + so_data_size + so_brk_size + mmap_size) /
                 0x400);
     }
+#else
+    fprintf(stderr, "%s phase mem: %ldT %ldD %ldB %ldS %ldt %ldd %ldb %ldm= %ldK\n", arg0, text_size / 0x400,
+            data_size / 0x400, brk_size / 0x400, stack_size / 0x400, so_text_size / 0x400, so_data_size / 0x400,
+            so_brk_size / 0x400, mmap_size / 0x400,
+            (text_size + data_size + brk_size + stack_size + so_text_size + so_data_size + so_brk_size + mmap_size) /
+                0x400);
+
+    if (memflag) {
+        fprintf(stderr, "text_size= %ld Kbytes\n", text_size / 0x400);
+        fprintf(stderr, "data_size= %ld Kbytes\n", data_size / 0x400);
+        fprintf(stderr, "brk_size= %ld Kbytes\n", brk_size / 0x400);
+        fprintf(stderr, "stack_size= %ld Kbytes\n", stack_size / 0x400);
+        fprintf(stderr, "so_text_size= %ld Kbytes\n", so_text_size / 0x400);
+        fprintf(stderr, "so_data_size= %ld Kbytes\n", so_data_size / 0x400);
+        fprintf(stderr, "so_brk_size= %ld Kbytes\n", so_brk_size / 0x400);
+        fprintf(stderr, "mmap_size= %ld Kbytes\n", mmap_size / 0x400);
+        fprintf(
+            stderr, "TOTAL_SIZE= %ld Kbytes\n",
+            (text_size + data_size + brk_size + stack_size + so_text_size + so_data_size + so_brk_size + mmap_size) /
+                0x400);
+    }
+#endif
 #else
     fprintf(stderr, "-showm not implemented for non-SGI machines\n");
 #endif
